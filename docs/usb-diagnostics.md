@@ -1,4 +1,4 @@
-# USB diagnostics — v0.5.1
+# USB diagnostics
 
 Host USB visibility is a separate check from ADB transport and RSA authorization. If `adb devices` does not list a connected phone, first inspect whether the host lists its USB connection. These checks do not require an emulator or KVM.
 
@@ -50,11 +50,11 @@ If the host does not list the phone, inspect the cable, port, adapter, and devic
 
 ```bash
 adb devices
-make physical-device-check SERIAL=ABC123
+make adb-connection SERIAL=ABC123
 make physical-device-facts SERIAL=ABC123
 ```
 
-Replace `ABC123` with the ADB serial. An `unauthorized` entry requires accepting the phone's RSA prompt; `offline` is a separate transport state. Host USB visibility alone does not prove either authorization or a usable ADB connection. See [physical devices](./physical-device.md) and [Fastboot](./fastboot.md).
+Replace `ABC123` with the ADB serial. An `unauthorized` entry requires accepting the phone's RSA prompt; `offline` is a separate transport state. Host USB visibility alone does not prove either authorization or a usable ADB connection. See [ADB connection and recovery](./adb-connection.md), [physical devices](./physical-device.md), and [Fastboot](./fastboot.md).
 
 ## Helper tests and limits
 
@@ -64,4 +64,4 @@ Replace `ABC123` with the ADB serial. An `unauthorized` entry requires accepting
 - Fake commands still lack the leading `#` in their shebang and rely on Bash fallback.
 - The suite does not invoke the Make target or cover the macOS entry point, missing `system_profiler`, or USB listing command failures.
 
-All 13 cases passed in the local check. On macOS, `make usb-diagnostics` exited successfully after printing the host OS. Real USB visibility, Linux device permissions, and ADB authorization were not verified.
+All 13 cases passed in the v0.5.1 local check. On macOS, `make usb-diagnostics` exited successfully after printing the host OS. Real USB visibility, Linux device permissions, and ADB authorization were not verified.

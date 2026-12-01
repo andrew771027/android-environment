@@ -8,7 +8,7 @@ PROJECT_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 source "${PROJECT_ROOT}/scripts/lib/common.sh"
 source "${PROJECT_ROOT}/scripts/lib/adb_connection.sh"
 
-command_exists_adb ||
+command_exists adb ||
     die "adb not found"
 
 SERIAL="${1:-${DEVICE_SERIAL:-}}"

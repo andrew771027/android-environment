@@ -1,6 +1,6 @@
 # Set up Android Environment
 
-This guide covers Android Environment v0.5.1. Complete the host prerequisites, install the SDK packages, then create and start an Android Virtual Device (AVD). Run repository commands from the repository root.
+Complete the host prerequisites, install the SDK packages, then create and start an Android Virtual Device (AVD). Run repository commands from the repository root.
 
 ## SDK target
 
@@ -111,6 +111,8 @@ make validate
 
 The list should include `cookbook_pixel_api_36`. Validation should finish with `FAIL=0`. Creation reuses an existing AVD with that name; it does not compare or repair its configuration. See [validation](./validation.md) for the exact checks.
 
+During hardware profile listing and AVD creation, the script filters the two `avdmanager` diagnostics about the system image's missing `devices.xml` only when `avdmanager` succeeds and the path is absent. Other diagnostics and command failures are preserved.
+
 ## 4. Start Android
 
 For a desktop session on macOS or Linux:
@@ -157,6 +159,6 @@ Headless stop sends a shutdown request after checking readiness and identity; it
 
 For test setup and coverage, see [testing](./testing.md). For physical-device access and day-to-day commands, see the host guides and [emulator guide](./emulator.md).
 
-## Physical-device checks in v0.5.0
+## Physical-device checks
 
 After enabling USB debugging and accepting the RSA prompt, run `make physical-device-check SERIAL=ABC123` and `make physical-device-facts SERIAL=ABC123` with the phone’s ADB serial. AVD creation and emulator acceleration are not required for these checks. See [physical devices](./physical-device.md) and the separate [Fastboot visibility check](./fastboot.md).

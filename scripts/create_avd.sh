@@ -19,6 +19,36 @@ ANDROID_IMAGE_ARCH="$(
 )"
 
 SYSTEM_IMAGE="system-images;android-${ANDROID_API_LEVEL};${SYSTEM_IMAGE_FLAVOR};${ANDROID_IMAGE_ARCH}"
+IMAGE_DEVICES_XML="${ANDROID_HOME%/}/system-images/android-${ANDROID_API_LEVEL}/${SYSTEM_IMAGE_FLAVOR}/${ANDROID_IMAGE_ARCH}/devices.xml"
+
+run_avdmanager(){
+    local diagnostics status=0
+
+    # Keep stdout connected to the caller and capture only stderr.
+    {
+        diagnostics="$(avdmanager "$@" 2>&1 >&3 3>&-)" || status=$?
+    } 3>&1
+
+    if [[ -z "${diagnostics}" ]]; then
+        return "${status}"
+    fi
+
+    if [[ "${status}" -eq 0 && ! -e "${IMAGE_DEVICES_XML}" && ! -L "${IMAGE_DEVICES_XML}" ]]; then
+        local line
+        while IFS= read -r line; do
+            case "${line}" in
+                "Error: Could not load devices from ${IMAGE_DEVICES_XML}"|"Error: ${IMAGE_DEVICES_XML}")
+                    continue
+                    ;;
+            esac
+            printf '%s\n' "${line}" >&2
+        done <<< "${diagnostics}"
+    else
+        printf '%s\n' "${diagnostics}" >&2
+    fi
+
+    return "${status}"
+}
 
 
 echo "======================================"
@@ -77,7 +107,7 @@ fi
 # Validate hardware profile
 # ------------------------------------------
 
-device_list="$(avdmanager list device -c)" || die "Unable to list hardware profiles"
+device_list="$(run_avdmanager list device -c)" || die "Unable to list hardware profiles"
 if grep -Fxq "${AVD_DEVICE}" <<< "${device_list}"; then
 
     log_ok "Hardware profile found: ${AVD_DEVICE}"
@@ -96,7 +126,7 @@ fi
 echo
 log_info "Creating AVD: ${AVD_NAME}"
 
-avdmanager create avd \
+run_avdmanager create avd \
     -n "${AVD_NAME}" \
     -k "${SYSTEM_IMAGE}" \
     -d "${AVD_DEVICE}" <<< "no"

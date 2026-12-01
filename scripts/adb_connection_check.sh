@@ -9,7 +9,7 @@ source "${PROJECT_ROOT}/scripts/lib/common.sh"
 source "${PROJECT_ROOT}/scripts/lib/physical_device.sh"
 source "${PROJECT_ROOT}/scripts/lib/adb_connection.sh"
 
-command_exists abd ||
+command_exists adb ||
     die "adb not found"
 
 SERIAL="${1:-${DEVICE_SERIAL:-}}"

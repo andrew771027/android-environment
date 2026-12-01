@@ -36,6 +36,20 @@ SERIAL=emulator-5554
 	shell \
 	clean
 
+adb-connection:
+	./scripts/adb_connection_check.sh "$(SERIAL)"
+
+adb-recover:
+	./scripts/adb_recover.sh "$(SERIAL)"
+
+adb-server-restart:
+	adb kill-server
+	adb start-server
+
+acceleration-check:
+	./scripts/check_acceleration.sh
+
+
 bootstrap:
 	./scripts/bootstrap.sh
 
@@ -44,9 +58,6 @@ install-build-tools:
 
 validate-build-tools:
 	./scripts/validate_build_tools.sh
-
-acceleration-check:
-	./scripts/check_acceleration.sh
 
 kvm-check:
 	./scripts/check_kvm.sh
@@ -106,15 +117,7 @@ fastboot-check:
 usb-diagnostics:
 	./scripts/usb_diagnostics.sh
 
-adb-connection:
-	./scripts/adb_connection.sh "$(SERIAL)"
 
-adb-recover:
-	./scripts/adb_recover.sh "$(SERIAL)"
-
-adb-server-restart:
-	adb kill-server
-	adb start-server
 
 doctor:
 	./scripts/doctor.sh

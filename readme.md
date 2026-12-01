@@ -86,6 +86,8 @@ make physical-device-facts SERIAL=ABC123
 
 After manually entering a supported Fastboot mode, use `make fastboot-check SERIAL=ABC123`. This only checks visibility; it does not reboot, unlock, or flash the device. See [physical devices](./docs/physical-device.md) and [Fastboot](./docs/fastboot.md).
 
+Check a specific ADB transport with `make adb-connection SERIAL=ABC123` and try `make adb-recover SERIAL=ABC123` if it is offline. Recovery may restart the shared ADB server. See [ADB connection and recovery](./docs/adb-connection.md).
+
 If the device is missing from the ADB list, run `make usb-diagnostics` on Linux to check host USB visibility, group membership, and udev rule filenames. On macOS, the target checks whether `system_profiler` is available. See [USB diagnostics](./docs/usb-diagnostics.md) for the manual macOS listing command.
 
 ## Commands
@@ -117,6 +119,9 @@ If the device is missing from the ADB list, run `make usb-diagnostics` on Linux 
 | `make physical-device-facts SERIAL=ABC123` | Print identity, Android version, SDK, and build fingerprint |
 | `make fastboot-check SERIAL=` or `make fastboot-check SERIAL=ABC123` | List Fastboot serials or require a selected serial |
 | `make usb-diagnostics` | List USB devices and report group and rule checks on Linux, or check for `system_profiler` on macOS |
+| `make adb-connection SERIAL=ABC123` | Report the ADB state for a serial |
+| `make adb-recover SERIAL=ABC123` | Attempt transport recovery for a serial |
+| `make adb-server-restart` | Restart the shared ADB server |
 | `make devices` | Run `adb devices` |
 | `make shell` | Run `adb shell` |
 | `make unit-test` | Run tests that do not require a real SDK or emulator |
@@ -135,16 +140,16 @@ Use `make smoke` to test an existing emulator. If CI startup reports `An emulato
 
 ## Tests
 
-Create a test environment with the Python and pytest versions declared in [pyproject.toml](./pyproject.toml):
+Use Python 3.11 or later and the pytest range declared in [pyproject.toml](./pyproject.toml).
 
 ```bash
-python3.14 -m venv .venv
+python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install 'pytest>=9.1.1,<10.0.0'
 make unit-test
 ```
 
-Pytest collects 115 unit cases and 2 integration cases. Unit cases use fake SDK commands and temporary host processes; they do not start an Android emulator. Lifecycle cases need permission to inspect and signal their own test processes. Integration tests require the baseline AVD and an already booted emulator:
+Pytest collects 128 unit cases and 2 integration cases. Unit cases use fake SDK commands and temporary host processes; they do not start an Android emulator. Lifecycle cases need permission to inspect and signal their own test processes. Integration tests require the baseline AVD and an already booted emulator:
 
 ```bash
 make integration-test
@@ -183,6 +188,7 @@ Edit `config/android.env` to change defaults other than `ANDROID_HOME`; these as
 | Prepare APK build tools | [Build Tools](./docs/build-tools.md) |
 | Understand Gradle and APK builds | [Gradle APK lifecycle](./docs/gradle-apk-lifecycle.md) |
 | Check emulator runtime | [Smoke test](./docs/smoke-test.md) |
+| Check and recover ADB connections | [ADB connection and recovery](./docs/adb-connection.md) |
 | Diagnose host USB visibility | [USB diagnostics](./docs/usb-diagnostics.md) |
 | Connect physical hardware | [Physical devices](./docs/physical-device.md), [Fastboot](./docs/fastboot.md) |
 | Run tests | [Testing](./docs/testing.md) |

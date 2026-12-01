@@ -1,6 +1,6 @@
 # Validate the environment
 
-Use these checks at different stages of Android Environment v0.5.1 setup:
+Use these checks at different stages of Android Environment setup.
 
 | Command | Checks | Requires a running emulator? |
 | --- | --- | --- |
@@ -77,4 +77,4 @@ Use `make physical-device-check SERIAL=ABC123` for ADB authorization and `make p
 
 On Linux, run `make usb-diagnostics` to list USB devices and check `plugdev` membership and Android-related udev rule filenames. On macOS, run `system_profiler SPUSBDataType` for the USB listing. The Make target on macOS checks only whether `system_profiler` is available.
 
-Compare the host USB listing with `adb devices` to check the ADB transport separately. See [USB diagnostics](./usb-diagnostics.md) for platform behavior and test coverage.
+Compare the host USB listing with `adb devices`, then run `make adb-connection SERIAL=ABC123` for the affected transport. See [USB diagnostics](./usb-diagnostics.md) and [ADB connection and recovery](./adb-connection.md).
