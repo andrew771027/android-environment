@@ -1,4 +1,4 @@
-# Physical devices — v0.5.1
+# Physical devices
 
 Use the physical-device commands to select an ADB transport, check authorization, and read device facts. They require SDK Platform Tools on `PATH`; they do not require an AVD or emulator acceleration. Run commands from the repository root.
 
@@ -46,6 +46,10 @@ Make forwards `SERIAL` as the positional argument and defaults it to `emulator-5
 | 2 or more | Fail; provide an explicit serial |
 
 Unauthorized and offline entries do not count toward selection. To obtain their specific diagnostic, pass their serial explicitly. Selection excludes emulators by serial prefix only: it does not verify USB hardware or exclude network ADB transports. An explicitly supplied serial is checked for ADB state without the emulator-prefix filter.
+
+## Diagnose or recover a specific ADB connection
+
+Use `make adb-connection SERIAL=ABC123` for the transport state and `make adb-recover SERIAL=ABC123` for an offline device. Accept the RSA prompt on the device if ADB reports `unauthorized`. Recovery can restart the shared server. See [ADB connection and recovery](./adb-connection.md) for exit codes and serial selection.
 
 ## Authorization results
 

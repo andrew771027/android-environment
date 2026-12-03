@@ -1,6 +1,6 @@
 # Android Environment roadmap
 
-目前文件與 `pyproject.toml` 的目標版本為 **v0.5.1**。已實作表示原始碼存在；實測範圍與限制請見 [testing](./docs/testing.md)。
+目前文件與 `pyproject.toml` 的目標版本為 **v0.5.2**。已實作表示原始碼存在；實測範圍與限制請見 [testing](./docs/testing.md)。
 
 | 版本 | 範圍 | 狀態 |
 | --- | --- | --- |
@@ -15,8 +15,18 @@
 | v0.4.5 | 本機 CI runner、PID tracking、owned cleanup、退出碼處理 | 已實作 |
 | v0.4.6 | 獨立 hosted emulator workflow、Ubuntu 24.04／KVM provisioning、diagnostic artifacts | 已實作；遠端執行尚待驗證 |
 | v0.5.0 | 實機 ADB discovery、authorization、device facts、Fastboot visibility；desktop software GPU | 已實作；實機尚待驗證 |
-| **v0.5.1** | **Host USB diagnostics helpers 與 Make 入口** | **目前目標；Linux 入口已實作，macOS 入口只檢查工具；115 個收集到的單元案例、2 個 emulator 整合案例** |
+| v0.5.1 | Host USB diagnostics helpers 與 Make 入口 | Linux 入口已實作，macOS 入口只檢查工具 |
+| **v0.5.2** | **ADB 連線狀態與復原、AVD 建立診斷** | **目前目標；128 個單元案例、2 個 emulator 整合案例** |
+| v0.5.3 | 多裝置選擇 | 規劃中 |
+| v0.5.4 | ADB 與 Fastboot 模式切換流程 | 規劃中 |
 | v1.0 | 可重現 Mac／Linux workstation、emulator／physical Pixel、health check、CI verification | 長期目標 |
+
+## v0.5.2 範圍
+
+- 新增 `make adb-connection`、`make adb-recover` 與 `make adb-server-restart`，依指定 serial 診斷 ADB 狀態並在適用時嘗試復原。自動選擇和等待輪詢的限制見 [ADB connection and recovery](./docs/adb-connection.md)。
+- AVD 建立只在 `avdmanager` 成功且 image 的 `devices.xml` 路徑不存在時略過對應的兩種診斷訊息。其餘診斷與失敗退出碼照常保留。
+- Python 最低版本為 3.11；pytest 與 pre-commit 移至 Poetry 的 dev 依賴群組。
+- 新增 13 個 fake-ADB 單元案例，涵蓋狀態、重連、server 重啟與等待結果。實機復原與測試限制見 [testing](./docs/testing.md)。
 
 ## v0.5.1 範圍與待完成項目
 
@@ -61,7 +71,7 @@ macOS 手動列出 USB 裝置的指令與各平台限制見 [USB diagnostics](./
 
 ## 驗證與後續工作
 
-2026-11-05 的 v0.5.0 執行結果、環境與歷史紀錄見 [testing](./docs/testing.md)。整合案例使用既有 emulator，只檢查 AVD listing 與 boot completion；不代表完整啟停、owned cleanup 或所有平台已實測。
+v0.5.2 執行結果、環境與歷史紀錄見 [testing](./docs/testing.md)。整合案例使用既有 emulator，只檢查 AVD listing 與 boot completion；不代表完整啟停、owned cleanup 或所有平台已實測。
 
 後續工作包括：
 
@@ -76,4 +86,4 @@ macOS 手動列出 USB 裝置的指令與各平台限制見 [USB diagnostics](./
 
 ## Release 狀態
 
-依 [commit manual](./commit_manual.md)，release 需要 source、tests、README、docs、roadmap、project version 與驗證結果一致。工作區 project version 已為 `0.5.1`；本次文件更新不建立 commit 或 tag。`v0.5.1` tag 應在 release commit 完成後指向該 commit，避免把未收錄的工作區修改誤認為已發布內容。
+依 [commit manual](./commit_manual.md)，release 需要 source、tests、README、docs、roadmap、project version 與驗證結果一致。工作區 project version 為 `0.5.2`。`v0.5.2` tag 應指向收錄已驗證變更的 release commit。

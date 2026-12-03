@@ -1,13 +1,13 @@
-# 測試指南 — v0.5.1
+# 測試指南 — v0.5.2
 
-目前 pytest 收集 115 個單元與 2 個整合案例。單元測試使用 fake SDK commands、Bash helpers 和暫存 host processes，不需要真實 SDK，也不會啟動 Android emulator。程序案例需要 `ps` 與對測試程序送訊號的權限。整合案例需要 SDK、baseline AVD 與完成開機的 emulator。
+目前 pytest 收集 128 個單元與 2 個整合案例。單元測試使用 fake SDK commands、Bash helpers 和暫存 host processes，不需要真實 SDK，也不會啟動 Android emulator。程序案例需要 `ps` 與對測試程序送訊號的權限。整合案例需要 SDK、baseline AVD 與完成開機的 emulator。
 
 ## 準備環境
 
-[pyproject.toml](../pyproject.toml) 宣告 Python >= 3.14、pytest >= 9.1.1 且 < 10.0.0。
+[pyproject.toml](../pyproject.toml) 要求 Python 3.11 或更新版本。Poetry 的 `dev` 依賴群組包含 pytest >= 9.1.1 且 < 10.0.0，以及 pre-commit >= 4.6.2 且 < 5.0.0。可用 `poetry install` 安裝，或用下列 venv 指令安裝 pytest。
 
 ```bash
-python3.14 -m venv .venv
+python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install 'pytest>=9.1.1,<10.0.0'
 ```
@@ -18,8 +18,8 @@ python -m pip install 'pytest>=9.1.1,<10.0.0'
 
 | 範圍 | 指令 | 案例數 | 需求 |
 | --- | --- | --- | --- |
-| 單元 | `make unit-test` | 115 | Python、pytest、Bash；不需啟動 emulator |
-| 單元詳細輸出 | `python -m pytest -v -m "not integration" tests` | 115 | 同上 |
+| 單元 | `make unit-test` | 128 | Python、pytest、Bash；不需啟動 emulator |
+| 單元詳細輸出 | `python -m pytest -v -m "not integration" tests` | 128 | 同上 |
 | 整合 | `make integration-test` | 2 | SDK、baseline AVD、online emulator |
 | Build Tools helpers | `python -m pytest -v tests/test_build_tools.py` | 6 | 使用暫存檔，不需真實 Build Tools |
 | Smoke helpers / runner | `python -m pytest -v tests/test_smoke.py` | 19 | Fake ADB，不啟動 emulator |
@@ -28,9 +28,10 @@ python -m pip install 'pytest>=9.1.1,<10.0.0'
 | CI cleanup | `python -m pytest -v tests/test_ci_cleanup.py` | 7 | Fake scripts、暫存程序 |
 | Physical-device helpers / scripts | `python -m pytest -v tests/test_physical_device.py` | 24 | Fake ADB／Fastboot，不需硬體 |
 | USB helpers / Linux entry point | `python -m pytest -v tests/test_usb.py` | 13 | Fake USB commands 與 Linux 入口模擬 |
-| 全部 | `python -m pytest -v tests` | 117 | 整合案例所需環境 |
+| ADB connection helpers | `python -m pytest -v tests/test_adb_connection.py` | 13 | Fake ADB；不需連接裝置 |
+| 全部 | `python -m pytest -v tests` | 130 | 整合案例所需環境 |
 
-`integration` marker 只分類測試，不會依主機環境自動跳過。Mock 與整合分別通過不代表曾單次執行全部 117 個案例。
+`integration` marker 只分類測試，不會依主機環境自動跳過。Mock 與整合分別通過不代表曾單次執行全部 130 個案例。
 
 ## 單元測試涵蓋範圍
 
@@ -47,6 +48,7 @@ python -m pip install 'pytest>=9.1.1,<10.0.0'
 | [test_physical_device.py](../tests/test_physical_device.py) | 24 | ADB discovery、emulator exclusion、authorized／unauthorized／offline、單台與多台 selection、model／SDK、Fastboot presence、三個 script entry points |
 | [test_usb.py](../tests/test_usb.py) | 13 | USB 工具與輸出、group／rule helpers、Linux／Darwin／Windows 主機判定、模擬 Linux 腳本入口 |
 | [test_ci_cleanup.py](../tests/test_ci_cleanup.py) | 7 | 啟動前失敗不 stop、啟動後失敗清理、成功、cleanup failure、保留原錯誤、拒絕無關程序、無 ADB ready 時清理 |
+| [test_adb_connection.py](../tests/test_adb_connection.py) | 13 | ADB 狀態與缺少 serial、指定 serial 重連、server 重啟、等待成功／超時、重連後由 offline 變為 device |
 
 Mock 將假的 `adb`、`emulator` 或 `uname` 放在子程序 `PATH` 最前面。KVM 路徑測試使用一般暫存檔，不是 `/dev/kvm`。Build Tools 案例使用暫存目錄與 `exit 0` executable stubs，不執行真實 binary。Timeout 案例仍會真正 `sleep`。
 
@@ -70,6 +72,23 @@ make integration-test
 若已有 ready emulator，直接執行整合測試即可；headless start 會拒絕重複啟動。桌面模式可用 `make emulator-start`。
 
 AVD listing 與 boot 案例彼此獨立，不能證明正在執行的是設定中的 AVD，也不檢查 headless flags、固定 serial、acceleration 或 shutdown。
+
+## v0.5.2 文件同步驗證（2026-12-01）
+
+在 macOS Intel 上以 Python 3.14.8、pytest 9.1.1 驗證。整合測試沿用已開機的 emulator。
+
+| 指令或檢查 | 結果 |
+| --- | --- |
+| `python3 -m pytest --collect-only -q tests` | 收集 130 個案例，包含 128 個單元與 2 個整合案例 |
+| `make unit-test`（允許本機程序存取） | 128 通過、2 未選取 |
+| `make integration-test`（允許本機 ADB 存取） | 2 通過、128 未選取 |
+| `bash -n` 檢查 `scripts/` 下所有 Shell 腳本 | 40 支通過 |
+| `poetry check --lock` | 通過 |
+| 以 fake ADB 執行新 Make targets | 驗證 `adb-connection` 的四種狀態、`adb-recover` 的 offline 重連與 missing 重掃，以及 `adb-server-restart` |
+
+沙箱內首次執行時，4 個程序管理及清理案例失敗，整合案例中的 `adb devices` 也以非零狀態結束。上表記錄允許本機程序與 ADB 存取後的重驗結果。
+
+13 個新增 pytest 案例直接呼叫 helper。等待成功案例只驗證最終結果，因此未捕捉輪詢使用字面值 `{serial}` 的問題。腳本的自動選擇、復原失敗及升級到 server restart 的路徑尚未完整驗證。此次未實測實機 RSA／復原、Python 3.11 或真實 `avdmanager` 的 `devices.xml` 診斷路徑。
 
 ## v0.5.1 文件同步驗證（2026-11-23）
 

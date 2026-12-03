@@ -1,6 +1,6 @@
 # Configuration
 
-Android Environment v0.5.1 reads defaults from [config/android.env](../config/android.env) and package IDs from [config/packages.txt](../config/packages.txt).
+Android Environment reads defaults from [config/android.env](../config/android.env) and package IDs from [config/packages.txt](../config/packages.txt).
 
 ## SDK and AVD defaults
 
@@ -82,6 +82,10 @@ If a future change adjusts the API level, update both `ANDROID_API_LEVEL` and th
 AVD creation checks for an existing name; it does not repair an existing AVD after a configuration change. The integration test also hardcodes `cookbook_pixel_api_36`, so changes to the AVD name require a matching test change.
 
 This release retains API 36 and the existing SDK management tools. See [setup](./setup.md) for the target and migration scope.
+
+## ADB connection settings
+
+`adb-connection` and `adb-recover` forward Make's `SERIAL`, which defaults to `emulator-5554`. Supply a nonempty positional serial, or pass `SERIAL=` so the scripts can use the exported `DEVICE_SERIAL`. Both scripts currently require an explicit serial through one of those inputs. `adb-recover` reads `ADB_RECOVERY_TIMEOUT` from the environment and defaults to 10 seconds per readiness wait. See [ADB connection and recovery](./adb-connection.md).
 
 ## Physical-device serial selection
 
