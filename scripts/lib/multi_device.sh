@@ -28,7 +28,7 @@ device_type_for_serial(){
     
     else
 
-        echo "pyhsical"
+        echo "physical"
     
     fi
 
