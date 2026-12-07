@@ -107,7 +107,7 @@ case "${selection_rc}" in
     
     6)
 
-        echo "[ERROR] Multiple READY Android devices found" .&2
+        echo "[ERROR] Multiple READY Android devices found" >&2
         echo >&2
         echo "Specify one explicitly:" >&2
         echo >&2
