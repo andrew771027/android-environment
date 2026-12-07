@@ -14,6 +14,8 @@ SERIAL=emulator-5554
 	smoke \
 	hosted-emulator-ci \
 	hosted-ci-check \
+	device-inventory \
+	device-select \
 	emulator-start \
 	emulator-wait \
 	emulator-status \
@@ -71,11 +73,11 @@ create-avd:
 smoke:
 	./scripts/smoke_test.sh
 
-hosted-emulator-ci:
-	./scripts/ci_headless_smoke.sh
+device-inventory:
+	./scripts/device_inventory.sh
 
-hosted-ci-check:
-	./scripts/check_hosted_ci.sh
+device-select:
+	./scripts/select_device.sh "$(SERIAL)"
 
 emulator-start:
 	./scripts/start_emulator.sh
@@ -104,6 +106,12 @@ headless-status:
 
 headless-stop:
 	./scripts/headless_stop.sh
+
+hosted-emulator-ci:
+	./scripts/ci_headless_smoke.sh
+
+hosted-ci-check:
+	./scripts/check_hosted_ci.sh
 
 physical-device-check:
 	./scripts/physical_device_check.sh "$(SERIAL)"
