@@ -154,7 +154,7 @@ def test_device_state_device(
     )
 
     result = run_bash(
-        f'adb_device_state "${serial}"',
+        f'adb_device_state "${SERIAL}"',
         env=env,
     )
 
@@ -173,7 +173,7 @@ def test_device_state_unauthorized(
     )
 
     result = run_bash(
-        f'adb_device_state "${serial}"',
+        f'adb_device_state "${SERIAL}"',
         env=env,
     )
 
@@ -191,7 +191,7 @@ def test_device_state_offline(
     )
 
     result = run_bash(
-        f'adb_device_state "${serial}"',
+        f'adb_device_state "${SERIAL}"',
         env=env,
     )
 
@@ -346,7 +346,7 @@ def test_reconnect_changes_offline_to_device(
     )
 
     first = run_bash(
-        f'adb_device_state "${serial}"',
+        f'adb_device_state "${SERIAL}"',
         env=env,
     )
 
@@ -360,7 +360,7 @@ def test_reconnect_changes_offline_to_device(
     assert reconnect.returncode == 0
 
     second = run_bash(
-        f'adb_device_state "${serial}"',
+        f'adb_device_state "${SERIAL}"',
         env=env,
     )
 
