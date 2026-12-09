@@ -97,7 +97,7 @@ wait_for_adb_state(){
 
     for (( elapsed=0; elapsed<timeout; elapsed++ )); do
 
-        if [[ "$(adb_device_state "{serial}")" == "${expected}" ]]; then
+        if [[ "$(adb_device_state "${serial}")" == "${expected}" ]]; then
 
             return 0
 

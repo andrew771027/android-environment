@@ -90,7 +90,7 @@ case "${selection_rc}" in
 
         state="$(
             inventory_state_for_serial \
-                "${REQIESTED_SERIAL}"
+                "${REQUESTED_SERIAL}"
 
         )"
 
@@ -131,7 +131,7 @@ esac
 type="$(
 
     inventory_type_for_serial \
-        "${SELECTED_SERIAL}"
+        "${SELECT_SERIAL}"
 
 )"
 
@@ -142,7 +142,7 @@ echo "=========================================="
 echo
 
 echo "Serial:"
-echo "  ${SELECTED_SERIAL}"
+echo "  ${SELECT_SERIAL}"
 
 echo
 

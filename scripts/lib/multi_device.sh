@@ -42,7 +42,7 @@ inventory_with_type(){
 
     while IFS=$'\t' read -r serial state; do
 
-        [[ -n "${serial}" ]] | continue
+        [[ -n "${serial}" ]] || continue
 
         type="$(device_type_for_serial "${serial}")"
 
