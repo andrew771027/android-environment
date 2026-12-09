@@ -1,6 +1,6 @@
-# 測試指南 — v0.5.2
+# 測試指南 — v0.5.3
 
-目前 pytest 收集 128 個單元與 2 個整合案例。單元測試使用 fake SDK commands、Bash helpers 和暫存 host processes，不需要真實 SDK，也不會啟動 Android emulator。程序案例需要 `ps` 與對測試程序送訊號的權限。整合案例需要 SDK、baseline AVD 與完成開機的 emulator。
+目前 pytest 收集 140 個單元與 2 個整合案例。單元測試使用 fake SDK commands、Bash helpers 和暫存 host processes，不需要真實 SDK，也不會啟動 Android emulator。程序案例需要 `ps` 與對測試程序送訊號的權限。整合案例需要 SDK、baseline AVD 與完成開機的 emulator。
 
 ## 準備環境
 
@@ -12,15 +12,15 @@ source .venv/bin/activate
 python -m pip install 'pytest>=9.1.1,<10.0.0'
 ```
 
-`make unit-test` 與 `make integration-test` 優先使用 `.venv/bin/python`，否則使用 `python3`。可指定 `PYTHON=/path/to/python`。已有 `.venv` 時可用 `source script.sh` 啟用。
+`make test-unit` 與 `make test-integration` 優先使用 `.venv/bin/python`，否則使用 `python3`。可指定 `PYTHON=/path/to/python`。已有 `.venv` 時可用 `source script.sh` 啟用。
 
 ## 執行指令
 
 | 範圍 | 指令 | 案例數 | 需求 |
 | --- | --- | --- | --- |
-| 單元 | `make unit-test` | 128 | Python、pytest、Bash；不需啟動 emulator |
-| 單元詳細輸出 | `python -m pytest -v -m "not integration" tests` | 128 | 同上 |
-| 整合 | `make integration-test` | 2 | SDK、baseline AVD、online emulator |
+| 單元 | `make test-unit` | 140 | Python、pytest、Bash；不需啟動 emulator |
+| 單元詳細輸出 | `python -m pytest -v -m "not integration" tests` | 140 | 同上 |
+| 整合 | `make test-integration` | 2 | SDK、baseline AVD、online emulator |
 | Build Tools helpers | `python -m pytest -v tests/test_build_tools.py` | 6 | 使用暫存檔，不需真實 Build Tools |
 | Smoke helpers / runner | `python -m pytest -v tests/test_smoke.py` | 19 | Fake ADB，不啟動 emulator |
 | Process helpers | `python -m pytest -v tests/test_process.py` | 13 | 可檢查及終止測試程序 |
@@ -29,9 +29,10 @@ python -m pip install 'pytest>=9.1.1,<10.0.0'
 | Physical-device helpers / scripts | `python -m pytest -v tests/test_physical_device.py` | 24 | Fake ADB／Fastboot，不需硬體 |
 | USB helpers / Linux entry point | `python -m pytest -v tests/test_usb.py` | 13 | Fake USB commands 與 Linux 入口模擬 |
 | ADB connection helpers | `python -m pytest -v tests/test_adb_connection.py` | 13 | Fake ADB；不需連接裝置 |
-| 全部 | `python -m pytest -v tests` | 130 | 整合案例所需環境 |
+| Multi-device inventory / selection | `python -m pytest -v tests/test_multi_device.py` | 12 | Fake ADB，不需連接裝置 |
+| 全部 | `python -m pytest -v tests` | 142 | 整合案例所需環境 |
 
-`integration` marker 只分類測試，不會依主機環境自動跳過。Mock 與整合分別通過不代表曾單次執行全部 130 個案例。
+`integration` marker 只分類測試，不會依主機環境自動跳過。Mock 與整合分別通過不代表曾單次執行全部 142 個案例。
 
 ## 單元測試涵蓋範圍
 
@@ -49,6 +50,7 @@ python -m pip install 'pytest>=9.1.1,<10.0.0'
 | [test_usb.py](../tests/test_usb.py) | 13 | USB 工具與輸出、group／rule helpers、Linux／Darwin／Windows 主機判定、模擬 Linux 腳本入口 |
 | [test_ci_cleanup.py](../tests/test_ci_cleanup.py) | 7 | 啟動前失敗不 stop、啟動後失敗清理、成功、cleanup failure、保留原錯誤、拒絕無關程序、無 ADB ready 時清理 |
 | [test_adb_connection.py](../tests/test_adb_connection.py) | 13 | ADB 狀態與缺少 serial、指定 serial 重連、server 重啟、等待成功／超時、重連後由 offline 變為 device |
+| [test_multi_device.py](../tests/test_multi_device.py) | 12 | Inventory 狀態、ready 篩選、唯一或多台候選、指定 serial 存在與狀態、CLI／環境 serial 衝突與腳本入口的衝突診斷 |
 
 Mock 將假的 `adb`、`emulator` 或 `uname` 放在子程序 `PATH` 最前面。KVM 路徑測試使用一般暫存檔，不是 `/dev/kvm`。Build Tools 案例使用暫存目錄與 `exit 0` executable stubs，不執行真實 binary。Timeout 案例仍會真正 `sleep`。
 
@@ -66,12 +68,29 @@ Headless status 的 ADB 失敗案例執行真正的 entry point，確認退出�
 ```bash
 make create-avd
 make headless-start
-make integration-test
+make test-integration
 ```
 
 若已有 ready emulator，直接執行整合測試即可；headless start 會拒絕重複啟動。桌面模式可用 `make emulator-start`。
 
 AVD listing 與 boot 案例彼此獨立，不能證明正在執行的是設定中的 AVD，也不檢查 headless flags、固定 serial、acceleration 或 shutdown。
+
+## v0.5.3 文件同步驗證（2026-12-09）
+
+在 macOS Intel 上使用 Python 3.14.8、pytest 9.1.1。整合測試沿用已開機的 emulator。
+
+| 指令或檢查 | 結果 |
+| --- | --- |
+| `.venv/bin/python -m pytest --collect-only -q tests` | 收集 142 個案例，包含 140 個單元與 2 個整合案例 |
+| `make test-unit`（允許本機程序存取） | 140 通過、2 未選取 |
+| `make test-integration`（允許本機 ADB 存取） | 2 通過、140 未選取 |
+| `bash -n` 檢查 `scripts/` 下的 Git 追蹤腳本 | 43 支通過 |
+| `poetry check --lock` | 通過 |
+| 以 fake ADB 執行 Make 入口 | 驗證裝置清單、單筆清單的指定／環境／自動選擇、多台 ready、serial 衝突、指定 serial 缺少／offline、無 ready 裝置，以及預設 ADB 檢查與實機自動選擇 |
+
+Fake ADB 額外重現一項既有程式問題。當 inventory 依序包含 ready 實機、ready emulator 與 offline 裝置時，選擇前兩者任一 serial 都曾在類型查詢以 SIGPIPE 結束。腳本退出碼為 141，Make 退出碼為 2。pytest 的成功選擇案例測試 helper，因此未捕捉腳本最後的類型查詢問題。 [多裝置指南](./multi-device.md)
+
+這次未使用真實多裝置或實機驗證清單、選擇及 ADB 復原。整合案例僅檢查 AVD 清單與 emulator 開機狀態。
 
 ## v0.5.2 文件同步驗證（2026-12-01）
 

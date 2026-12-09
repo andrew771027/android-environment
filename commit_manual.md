@@ -2,8 +2,8 @@
 
 - Update source code.
 - Update test code.
-- Run unit tests without starting an emulator (`make unit-test`).
-- Run integration tests against an already booted emulator (`make integration-test`).
+- Run unit tests without starting an emulator (`make test-unit`).
+- Run integration tests against an already booted emulator (`make test-integration`).
 - Before committing source or test changes, review the README, roadmap, and all files under `docs/` for affected content. Keep command examples, defaults, platform behavior, error handling, test counts, and coverage claims aligned with the current source and tests. Verify affected examples and test collection, and date recorded results so readers can identify which revision they describe.
 - Record verification results and coverage limits in `docs/testing.md`.
 - Update the roadmap and project version.

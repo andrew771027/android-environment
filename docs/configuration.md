@@ -85,7 +85,9 @@ This release retains API 36 and the existing SDK management tools. See [setup](.
 
 ## ADB connection settings
 
-`adb-connection` and `adb-recover` forward Make's `SERIAL`, which defaults to `emulator-5554`. Supply a nonempty positional serial, or pass `SERIAL=` so the scripts can use the exported `DEVICE_SERIAL`. Both scripts currently require an explicit serial through one of those inputs. `adb-recover` reads `ADB_RECOVERY_TIMEOUT` from the environment and defaults to 10 seconds per readiness wait. See [ADB connection and recovery](./adb-connection.md).
+`adb-connection` and `adb-recover` forward Make's `SERIAL`, which defaults to `emulator-5554`. Supply a nonempty positional serial, or pass `SERIAL=` so the scripts can use the exported `DEVICE_SERIAL`. `adb-connection` auto-selects a unique ready non-emulator device when both inputs are empty. `adb-recover` requires a serial. `adb-recover` reads `ADB_RECOVERY_TIMEOUT` from the environment and defaults to 10 seconds per readiness wait. See [ADB connection and recovery](./adb-connection.md).
+
+`device-select` also defaults to `SERIAL=emulator-5554` in Make. If the positional serial and `DEVICE_SERIAL` are both set, they must match. Use `SERIAL=` to take the environment value. With both inputs empty, selection requires exactly one ready ADB entry. [Multi-device selection](./multi-device.md)
 
 ## Physical-device serial selection
 
