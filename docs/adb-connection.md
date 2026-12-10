@@ -7,7 +7,7 @@ adb devices
 make adb-connection SERIAL=ABC123
 ```
 
-Replace `ABC123` with the device serial. The Makefile defaults to `emulator-5554`. The scripts use a nonempty positional argument first, then `DEVICE_SERIAL`, so use `make adb-connection SERIAL=` if you set `DEVICE_SERIAL` in the environment. The check script's automatic selection currently fails because it calls a misspelled helper. Recovery requires a serial.
+Replace `ABC123` with the device serial. The Makefile defaults to `emulator-5554`. The scripts use a nonempty positional argument first, then `DEVICE_SERIAL`, so use `make adb-connection SERIAL=` if you set `DEVICE_SERIAL` in the environment. `adb-connection` selects the only ready non-emulator device if both inputs are empty. It fails when there are zero or multiple ready non-emulator entries. `adb-recover` requires a serial. To select from both emulators and physical devices, use the multi-device command. [Multi-device selection](./multi-device.md)
 
 ## Connection results
 
@@ -33,7 +33,7 @@ ADB_RECOVERY_TIMEOUT=5 make adb-recover SERIAL=ABC123
 - A missing serial in the ADB listing goes straight to a server restart and waits for the serial to appear as `device`.
 - Recovery exits 1 if the final readiness check fails or the initial state is unsupported. A server command failure also ends recovery with a nonzero status.
 
-The wait uses `ADB_RECOVERY_TIMEOUT` seconds per attempt, with a default of 10. The current in-loop lookup uses the literal `{serial}`, so readiness for the requested serial is normally detected only in the final check after the wait. The timeout governs the polling loop and does not limit individual ADB calls.
+The wait uses `ADB_RECOVERY_TIMEOUT` seconds per attempt, with a default of 10. The script polls the requested serial roughly once per second and checks again after the polling loop. The timeout governs the polling loop and does not limit individual ADB calls.
 
 ## Restart the ADB server
 

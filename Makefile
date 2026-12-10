@@ -2,39 +2,47 @@ PYTHON ?= $(if $(wildcard .venv/bin/python),.venv/bin/python,python3)
 
 SERIAL=emulator-5554
 
+.DEFAULT_GOAL := adb-connection
+
 .PHONY: \
-	bootstrap \
-	install-sdk \
-	install-build-tools \
-	validate-build-tools \
-	create-avd \
 	acceleration-check \
-	kvm-check \
-	unit-test \
-	smoke \
-	hosted-emulator-ci \
-	hosted-ci-check \
+	adb-connection \
+	adb-recover \
+	adb-server-restart \
+	bootstrap \
+	clean \
+	create-avd \
+	device-inventory \
+	device-select \
+	devices \
+	doctor \
+	emulator-reset \
 	emulator-start \
-	emulator-wait \
 	emulator-status \
 	emulator-stop \
-	emulator-reset \
+	emulator-wait \
+	fastboot-check \
 	headless-smoke \
 	headless-start \
 	headless-status \
 	headless-stop \
+	hosted-ci-check \
+	hosted-emulator-ci \
+	install-build-tools \
+	install-sdk \
+	kvm-check \
 	physical-device-check \
 	physical-device-facts \
-	fastboot-check \
-	usb-diagnostics \
-	adb-connection \
-	adb-recover \
-	adb-server-restart \
-	doctor \
-	validate \
-	devices \
 	shell \
-	clean
+	smoke \
+	test-integration \
+	test-unit \
+	usb-diagnostics \
+	validate \
+	validate-build-tools
+
+acceleration-check:
+	./scripts/check_acceleration.sh
 
 adb-connection:
 	./scripts/adb_connection_check.sh "$(SERIAL)"
@@ -46,42 +54,32 @@ adb-server-restart:
 	adb kill-server
 	adb start-server
 
-acceleration-check:
-	./scripts/check_acceleration.sh
-
-
 bootstrap:
 	./scripts/bootstrap.sh
 
-install-build-tools:
-	./scripts/install_build_tools.sh
-
-validate-build-tools:
-	./scripts/validate_build_tools.sh
-
-kvm-check:
-	./scripts/check_kvm.sh
-
-install-sdk:
-	./scripts/install_sdk.sh
+clean:
+	./scripts/cleanup.sh
 
 create-avd:
 	./scripts/create_avd.sh
 
-smoke:
-	./scripts/smoke_test.sh
+device-inventory:
+	./scripts/device_inventory.sh
 
-hosted-emulator-ci:
-	./scripts/ci_headless_smoke.sh
+device-select:
+	./scripts/select_device.sh "$(SERIAL)"
 
-hosted-ci-check:
-	./scripts/check_hosted_ci.sh
+devices:
+	adb devices
+
+doctor:
+	./scripts/doctor.sh
+
+emulator-reset:
+	./scripts/reset_emulator.sh
 
 emulator-start:
 	./scripts/start_emulator.sh
-
-emulator-wait:
-	./scripts/wait_for_emulator.sh
 
 emulator-status:
 	./scripts/emulator_status.sh
@@ -89,8 +87,11 @@ emulator-status:
 emulator-stop:
 	./scripts/stop_emulator.sh --owned
 
-emulator-reset:
-	./scripts/reset_emulator.sh
+emulator-wait:
+	./scripts/wait_for_emulator.sh
+
+fastboot-check:
+	./scripts/fastboot_check.sh "$(SERIAL)"
 
 headless-smoke:
 	./scripts/headless_start.sh
@@ -105,37 +106,44 @@ headless-status:
 headless-stop:
 	./scripts/headless_stop.sh
 
+hosted-ci-check:
+	./scripts/check_hosted_ci.sh
+
+hosted-emulator-ci:
+	./scripts/ci_headless_smoke.sh
+
+install-build-tools:
+	./scripts/install_build_tools.sh
+
+install-sdk:
+	./scripts/install_sdk.sh
+
+kvm-check:
+	./scripts/check_kvm.sh
+
 physical-device-check:
 	./scripts/physical_device_check.sh "$(SERIAL)"
 
 physical-device-facts:
 	./scripts/physical_device_facts.sh "$(SERIAL)"
 
-fastboot-check:
-	./scripts/fastboot_check.sh "$(SERIAL)"
+shell:
+	adb shell
+
+smoke:
+	./scripts/smoke_test.sh
+
+test-integration:
+	"$(PYTHON)" -m pytest -q -m integration tests
+
+test-unit:
+	"$(PYTHON)" -m pytest -q -m "not integration" tests
 
 usb-diagnostics:
 	./scripts/usb_diagnostics.sh
 
-
-
-doctor:
-	./scripts/doctor.sh
-
 validate:
 	./scripts/validate_environment.sh
 
-devices:
-	adb devices
-
-shell:
-	adb shell
-
-unit-test:
-	"$(PYTHON)" -m pytest -q -m "not integration" tests
-
-integration-test:
-	"$(PYTHON)" -m pytest -q -m integration tests
-
-clean:
-	./scripts/cleanup.sh
+validate-build-tools:
+	./scripts/validate_build_tools.sh

@@ -16,7 +16,7 @@ SERIAL="${1:-${DEVICE_SERIAL:-}}"
 
 if [[ -z "${SERIAL}" ]]; then
 
-    SERIAL="$(select_single_pyhsical_device 2>/dev/null || true)"
+    SERIAL="$(select_single_physical_device 2>/dev/null || true)"
 
 fi
 

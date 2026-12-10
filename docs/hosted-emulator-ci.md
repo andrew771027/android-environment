@@ -6,7 +6,7 @@ The [hosted workflow](../.github/workflows/hosted-emulator.yml) provisions an An
 
 The workflow runs on pushes to every branch, manual dispatch, and pull requests changing `scripts/**`, `config/**`, `tests/**`, `Makefile`, or the hosted workflow itself. Documentation-only pull requests do not trigger it. The job has a 20-minute timeout, read-only contents permission, and concurrency grouped by Git ref; a new run cancels an earlier run in that group.
 
-The separate [unit workflow](../.github/workflows/ci.yml) runs selected Shell syntax checks and unit tests on `ubuntu-latest`, without starting Android. Both workflows install Python 3.14 and the declared pytest range. The hosted job currently does not invoke pytest or the integration-test Make target.
+The separate [unit workflow](../.github/workflows/ci.yml) runs selected Shell syntax checks and unit tests on `ubuntu-latest`, without starting Android. Both workflows install Python 3.14 and the declared pytest range. The hosted job currently does not invoke pytest or `make test-integration`.
 
 ## Provisioning sequence
 

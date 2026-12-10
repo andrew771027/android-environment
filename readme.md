@@ -90,6 +90,10 @@ Check a specific ADB transport with `make adb-connection SERIAL=ABC123` and try 
 
 If the device is missing from the ADB list, run `make usb-diagnostics` on Linux to check host USB visibility, group membership, and udev rule filenames. On macOS, the target checks whether `system_profiler` is available. See [USB diagnostics](./docs/usb-diagnostics.md) for the manual macOS listing command.
 
+## Select an ADB target
+
+Run `make device-inventory` to list ADB serials, types, and states. Use `make device-select SERIAL=ABC123` to confirm a specific target, or `env -u DEVICE_SERIAL make device-select SERIAL=` to select the only ready target. Pass the serial to subsequent commands, for example `adb -s ABC123 shell`. If selection exits 141, use the serial from the inventory directly. [Multi-device selection](./docs/multi-device.md)
+
 ## Commands
 
 | Command | Action |
@@ -119,13 +123,16 @@ If the device is missing from the ADB list, run `make usb-diagnostics` on Linux 
 | `make physical-device-facts SERIAL=ABC123` | Print identity, Android version, SDK, and build fingerprint |
 | `make fastboot-check SERIAL=` or `make fastboot-check SERIAL=ABC123` | List Fastboot serials or require a selected serial |
 | `make usb-diagnostics` | List USB devices and report group and rule checks on Linux, or check for `system_profiler` on macOS |
+| `make` | Run the default target, `adb-connection`, for `emulator-5554` unless `SERIAL` is set |
+| `make device-inventory` | List local ADB serials, types, and states |
+| `make device-select SERIAL=ABC123` | Check that the requested serial is ready and print its details |
 | `make adb-connection SERIAL=ABC123` | Report the ADB state for a serial |
 | `make adb-recover SERIAL=ABC123` | Attempt transport recovery for a serial |
 | `make adb-server-restart` | Restart the shared ADB server |
 | `make devices` | Run `adb devices` |
 | `make shell` | Run `adb shell` |
-| `make unit-test` | Run tests that do not require a real SDK or emulator |
-| `make integration-test` | Check baseline AVD listing and boot completion of an online emulator |
+| `make test-unit` | Run tests that do not require a real SDK or emulator |
+| `make test-integration` | Check baseline AVD listing and boot completion of an online emulator |
 | `make clean` | Delete the configured AVD; does not stop it first |
 
 Desktop lifecycle commands select the first online emulator without checking its AVD name. Use them with one emulator at a time. `emulator-reset` removes installed apps and user settings; `clean` deletes the AVD.
@@ -146,13 +153,13 @@ Use Python 3.11 or later and the pytest range declared in [pyproject.toml](./pyp
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install 'pytest>=9.1.1,<10.0.0'
-make unit-test
+make test-unit
 ```
 
-Pytest collects 128 unit cases and 2 integration cases. Unit cases use fake SDK commands and temporary host processes; they do not start an Android emulator. Lifecycle cases need permission to inspect and signal their own test processes. Integration tests require the baseline AVD and an already booted emulator:
+Pytest collects 140 unit cases and 2 integration cases. Unit cases use fake SDK commands and temporary host processes; they do not start an Android emulator. Lifecycle cases need permission to inspect and signal their own test processes. Integration tests require the baseline AVD and an already booted emulator:
 
 ```bash
-make integration-test
+make test-integration
 ```
 
 See [testing](./docs/testing.md) for verification results and coverage limits. The two integration tests check AVD listing and boot completion, not APK builds or the complete emulator start/stop lifecycle.
@@ -188,6 +195,7 @@ Edit `config/android.env` to change defaults other than `ANDROID_HOME`; these as
 | Prepare APK build tools | [Build Tools](./docs/build-tools.md) |
 | Understand Gradle and APK builds | [Gradle APK lifecycle](./docs/gradle-apk-lifecycle.md) |
 | Check emulator runtime | [Smoke test](./docs/smoke-test.md) |
+| List and select ADB targets | [Multi-device selection](./docs/multi-device.md) |
 | Check and recover ADB connections | [ADB connection and recovery](./docs/adb-connection.md) |
 | Diagnose host USB visibility | [USB diagnostics](./docs/usb-diagnostics.md) |
 | Connect physical hardware | [Physical devices](./docs/physical-device.md), [Fastboot](./docs/fastboot.md) |
