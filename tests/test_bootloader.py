@@ -42,7 +42,7 @@ def make_fake_android_tools(
         '   echo "List of devices attached"\n'
         "\n"
         '   if [[ "$state" == "adb" ]]; then\n'
-        '       printf "%s\\tdevice\\n "$SERIAL"\n'
+        '       printf "%s\\tdevice\\n" "$SERIAL"\n'
         "   fi\n"
         "\n"
         "   exit 0\n"
