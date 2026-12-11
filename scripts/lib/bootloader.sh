@@ -15,7 +15,7 @@ adb_serial_ready(){
     [[  "$(
         adb devices |
             awk -v target="${serial}" '
-                NR > 1 **
+                NR > 1 &&
                 $1 == target {
                     print $2
                     exit
