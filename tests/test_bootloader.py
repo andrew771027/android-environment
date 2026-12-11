@@ -88,8 +88,8 @@ def make_fake_android_tools(
         "fi\n"
         "\n"
         'if [[ "$1" == "-s" '
-        '&& "$2 == "$SERIAL" '
-        '&& "$3 == "$reboot" ]]; then \n'
+        '&& "$2" == "$SERIAL" '
+        '&& "$3" == "$reboot" ]]; then\n'
         "\n"
         '   echo "adb" > "$STATE_FILE"\n'
         "\n"
