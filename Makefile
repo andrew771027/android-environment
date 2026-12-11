@@ -9,6 +9,9 @@ SERIAL=emulator-5554
 	adb-connection \
 	adb-recover \
 	adb-server-restart \
+	bootloader-enter \
+	bootloader-exit \
+	bootloader-cycle \ 
 	bootstrap \
 	clean \
 	create-avd \
@@ -53,6 +56,15 @@ adb-recover:
 adb-server-restart:
 	adb kill-server
 	adb start-server
+
+bootloader-enter:
+	./scripts/bootloader_enter.sh "$(SERIAL)"
+
+bootloader-exit:
+	./scripts/bootloader_exit.sh "$(SERIAL)"
+
+bootloader-cycle:
+	./scripts/bootloader_cycle.sh "$(SERIAL)"
 
 bootstrap:
 	./scripts/bootstrap.sh

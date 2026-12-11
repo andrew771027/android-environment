@@ -84,6 +84,6 @@ The helper removes carriage returns and newlines and suppresses property-command
 
 ## Scope and verification
 
-These commands do not install APKs, change device settings, reboot, unlock, or flash. Fastboot visibility is a [separate check](./fastboot.md) performed after manually changing device mode.
+These commands do not install APKs, change device settings, reboot, unlock, or flash. Use the [Fastboot visibility check](./fastboot.md) after changing device mode. To switch modes with Make, see [ADB ↔ Fastboot lifecycle](./adb-fastboot-lifecycle.md).
 
 The 24 cases in [test_physical_device.py](../tests/test_physical_device.py) use fake ADB/Fastboot executables. They cover discovery, emulator exclusion, authorization, selection, property helpers, and script entry points. They do not prove real USB connectivity or bootloader support. See [testing](./testing.md) for current results and remaining coverage.

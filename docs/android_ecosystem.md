@@ -17,7 +17,7 @@
 | `adb` | 工作站 | 連線到 Android 裝置上的 `adbd`，執行除錯指令 |
 | `fastboot` | 工作站 | 和支援 fastboot 的裝置模式通訊 |
 
-本 repo 安裝的 Platform Tools 包含 `adb` 與 `fastboot`，但目前 lifecycle scripts 使用 ADB，沒有實作 flashing 流程。
+本 repo 安裝的 Platform Tools 包含 `adb` 與 `fastboot`。實機模式切換流程用 ADB 重啟進入 Bootloader，再用 Fastboot 重啟回 Android。 [模式切換指南](./adb-fastboot-lifecycle.md)
 
 ## SDK Platform 和 Platform Tools
 

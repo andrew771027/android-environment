@@ -94,3 +94,14 @@ This release retains API 36 and the existing SDK management tools. See [setup](.
 `physical-device-check`, `physical-device-facts`, and `fastboot-check` forward Make's `SERIAL` argument to their scripts. A nonempty positional serial takes precedence over the `DEVICE_SERIAL` environment variable. The Makefile defaults `SERIAL` to `emulator-5554`. For automatic selection, pass `SERIAL=` to Make and leave `DEVICE_SERIAL` unset. With neither serial passed to the script, ADB commands require exactly one authorized non-emulator transport; Fastboot lists all visible serials. These scripts do not source `config/android.env`. See [physical devices](./physical-device.md) and [Fastboot](./fastboot.md).
 
 `EMULATOR_NO_GPU_ACCERLATION` uses the spelling currently in source. Edit it in `config/android.env`; its unconditional assignment overwrites an environment value. Desktop reset does not read this toggle.
+
+## Bootloader lifecycle settings
+
+`bootloader-enter`, `bootloader-exit`, and `bootloader-cycle` require a serial and use it in both modes. Make defaults to `SERIAL=emulator-5554`. For a physical device, pass `SERIAL=ABC123` or use `DEVICE_SERIAL=ABC123 make bootloader-cycle SERIAL=` to select it through the environment.
+
+| Environment variable | Default | Waits for |
+| --- | --- | --- |
+| `FASTBOOT_WAIT_TIMEOUT` | 30 seconds | The serial to appear in `fastboot devices` |
+| `ADB_WAIT_TIMEOUT` | 60 seconds | The serial to appear in ADB state `device` |
+
+The scripts read these settings from the environment. See [ADB ↔ Fastboot lifecycle](./adb-fastboot-lifecycle.md) for command examples and polling behavior.

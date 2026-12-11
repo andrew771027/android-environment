@@ -1,6 +1,6 @@
 # Android Environment roadmap
 
-目前文件與 `pyproject.toml` 的目標版本為 **v0.5.3**。已實作表示原始碼存在；實測範圍與限制請見 [testing](./docs/testing.md)。
+目前文件與 `pyproject.toml` 的目標版本為 **v0.5.4**。已實作表示原始碼存在；實測範圍與限制請見 [testing](./docs/testing.md)。
 
 | 版本 | 範圍 | 狀態 |
 | --- | --- | --- |
@@ -17,9 +17,15 @@
 | v0.5.0 | 實機 ADB discovery、authorization、device facts、Fastboot visibility；desktop software GPU | 已實作；實機尚待驗證 |
 | v0.5.1 | Host USB diagnostics helpers 與 Make 入口 | Linux 入口已實作，macOS 入口只檢查工具 |
 | v0.5.2 | ADB 連線狀態與復原、AVD 建立診斷 | 已實作 |
-| **v0.5.3** | **ADB 裝置清單與多裝置選擇** | **目前目標，140 個單元案例、2 個 emulator 整合案例** |
-| v0.5.4 | ADB 與 Fastboot 模式切換流程 | 規劃中 |
+| v0.5.3 | ADB 裝置清單與多裝置選擇 | 已實作 |
+| **v0.5.4** | **ADB 與 Fastboot 模式切換流程** | **目前目標，151 個單元案例、2 個 emulator 整合案例** |
 | v1.0 | 可重現 Mac／Linux workstation、emulator／physical Pixel、health check、CI verification | 長期目標 |
+
+## v0.5.4 範圍
+
+- 新增 `make bootloader-enter`、`make bootloader-exit` 與 `make bootloader-cycle`，針對同一 serial 切換 ADB 與 Bootloader Fastboot。
+- 切換前檢查來源模式，重啟後輪詢目的模式。Fastboot 預設等待 30 秒，ADB 預設等待 60 秒。ADB 成功以 transport 狀態 `device` 為準。 [模式切換指南](./docs/adb-fastboot-lifecycle.md)
+- 新增 11 個 fake ADB／Fastboot 單元案例，涵蓋 readiness、等待超時、reboot 與完整往返。實機模式切換待驗證。 [測試紀錄](./docs/testing.md)
 
 ## v0.5.3 範圍
 
@@ -78,11 +84,11 @@ macOS 手動列出 USB 裝置的指令與各平台限制見 [USB diagnostics](./
 
 ## 驗證與後續工作
 
-v0.5.3 執行結果、環境與歷史紀錄見 [testing](./docs/testing.md)。整合案例使用既有 emulator，只檢查 AVD listing 與 boot completion；不代表完整啟停、owned cleanup 或所有平台已實測。
+v0.5.4 執行結果、環境與歷史紀錄見 [testing](./docs/testing.md)。整合案例使用既有 emulator，只檢查 AVD listing 與 boot completion；不代表完整啟停、owned cleanup 或所有平台已實測。
 
 後續工作包括：
 
-- 真實 USB／RSA 授權與 Fastboot visibility 驗證、完成 macOS USB 清單輸出、ADB failure／timeout 處理與 facts 完整性檢查。
+- 真實 USB／RSA 授權、Fastboot visibility 與 ADB ↔ Fastboot 模式切換驗證、完成 macOS USB 清單輸出、ADB failure／timeout 處理與 facts 完整性檢查。
 - 補實機 scripts 的失敗路徑及 Make entry-point 測試。
 - `.github/workflows/ci.yml` 已修正目錄、Python 版本、Action references、unit selection 與 artifact 設定；獨立 emulator workflow 也已設定；仍需確認遠端 unit 與 emulator 執行結果。
 - 修正 `hosted-ci-check` 的環境變數與函式呼叫，並補 entry-point 測試。
@@ -93,4 +99,4 @@ v0.5.3 執行結果、環境與歷史紀錄見 [testing](./docs/testing.md)。�
 
 ## Release 狀態
 
-依 [commit manual](./commit_manual.md)，release 需要 source、tests、README、docs、roadmap、project version 與驗證結果一致。工作區 project version 為 `0.5.3`。待建立 release commit 後，將 `v0.5.3` tag 指向該 commit。
+依 [commit manual](./commit_manual.md)，release 需要 source、tests、README、docs、roadmap、project version 與驗證結果一致。工作區 project version 為 `0.5.4`。待建立 release commit 後，將 `v0.5.4` tag 指向該 commit。

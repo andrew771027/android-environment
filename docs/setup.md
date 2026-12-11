@@ -161,4 +161,4 @@ For test setup and coverage, see [testing](./testing.md). For physical-device ac
 
 ## Physical-device checks
 
-After enabling USB debugging and accepting the RSA prompt, run `make physical-device-check SERIAL=ABC123` and `make physical-device-facts SERIAL=ABC123` with the phone’s ADB serial. AVD creation and emulator acceleration are not required for these checks. See [physical devices](./physical-device.md) and the separate [Fastboot visibility check](./fastboot.md).
+After enabling USB debugging and accepting the RSA prompt, run `make physical-device-check SERIAL=ABC123` and `make physical-device-facts SERIAL=ABC123` with the phone’s ADB serial. AVD creation and emulator acceleration are not required for these checks. See [physical devices](./physical-device.md), [Fastboot visibility](./fastboot.md), and [ADB ↔ Fastboot lifecycle](./adb-fastboot-lifecycle.md).

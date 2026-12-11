@@ -1,6 +1,6 @@
-# 測試指南 — v0.5.3
+# 測試指南 — v0.5.4
 
-目前 pytest 收集 140 個單元與 2 個整合案例。單元測試使用 fake SDK commands、Bash helpers 和暫存 host processes，不需要真實 SDK，也不會啟動 Android emulator。程序案例需要 `ps` 與對測試程序送訊號的權限。整合案例需要 SDK、baseline AVD 與完成開機的 emulator。
+目前 pytest 收集 151 個單元與 2 個整合案例。單元測試使用 fake SDK commands、Bash helpers 和暫存 host processes，不需要真實 SDK，也不會啟動 Android emulator。程序案例需要 `ps` 與對測試程序送訊號的權限。整合案例需要 SDK、baseline AVD 與完成開機的 emulator。
 
 ## 準備環境
 
@@ -18,8 +18,8 @@ python -m pip install 'pytest>=9.1.1,<10.0.0'
 
 | 範圍 | 指令 | 案例數 | 需求 |
 | --- | --- | --- | --- |
-| 單元 | `make test-unit` | 140 | Python、pytest、Bash；不需啟動 emulator |
-| 單元詳細輸出 | `python -m pytest -v -m "not integration" tests` | 140 | 同上 |
+| 單元 | `make test-unit` | 151 | Python、pytest、Bash；不需啟動 emulator |
+| 單元詳細輸出 | `python -m pytest -v -m "not integration" tests` | 151 | 同上 |
 | 整合 | `make test-integration` | 2 | SDK、baseline AVD、online emulator |
 | Build Tools helpers | `python -m pytest -v tests/test_build_tools.py` | 6 | 使用暫存檔，不需真實 Build Tools |
 | Smoke helpers / runner | `python -m pytest -v tests/test_smoke.py` | 19 | Fake ADB，不啟動 emulator |
@@ -30,9 +30,10 @@ python -m pip install 'pytest>=9.1.1,<10.0.0'
 | USB helpers / Linux entry point | `python -m pytest -v tests/test_usb.py` | 13 | Fake USB commands 與 Linux 入口模擬 |
 | ADB connection helpers | `python -m pytest -v tests/test_adb_connection.py` | 13 | Fake ADB；不需連接裝置 |
 | Multi-device inventory / selection | `python -m pytest -v tests/test_multi_device.py` | 12 | Fake ADB，不需連接裝置 |
-| 全部 | `python -m pytest -v tests` | 142 | 整合案例所需環境 |
+| ADB ↔ Fastboot lifecycle | `python -m pytest -v tests/test_bootloader.py` | 11 | Fake ADB／Fastboot 與暫存狀態檔 |
+| 全部 | `python -m pytest -v tests` | 153 | 整合案例所需環境 |
 
-`integration` marker 只分類測試，不會依主機環境自動跳過。Mock 與整合分別通過不代表曾單次執行全部 142 個案例。
+`integration` marker 只分類測試，不會依主機環境自動跳過。單元與整合測試可分開執行。
 
 ## 單元測試涵蓋範圍
 
@@ -51,10 +52,13 @@ python -m pip install 'pytest>=9.1.1,<10.0.0'
 | [test_ci_cleanup.py](../tests/test_ci_cleanup.py) | 7 | 啟動前失敗不 stop、啟動後失敗清理、成功、cleanup failure、保留原錯誤、拒絕無關程序、無 ADB ready 時清理 |
 | [test_adb_connection.py](../tests/test_adb_connection.py) | 13 | ADB 狀態與缺少 serial、指定 serial 重連、server 重啟、等待成功／超時、重連後由 offline 變為 device |
 | [test_multi_device.py](../tests/test_multi_device.py) | 12 | Inventory 狀態、ready 篩選、唯一或多台候選、指定 serial 存在與狀態、CLI／環境 serial 衝突與腳本入口的衝突診斷 |
+| [test_bootloader.py](../tests/test_bootloader.py) | 11 | ADB／Fastboot readiness、兩種 reboot、等待成功／超時、helper 往返與 cycle script 入口 |
 
 Mock 將假的 `adb`、`emulator` 或 `uname` 放在子程序 `PATH` 最前面。KVM 路徑測試使用一般暫存檔，不是 `/dev/kvm`。Build Tools 案例使用暫存目錄與 `exit 0` executable stubs，不執行真實 binary。Timeout 案例仍會真正 `sleep`。
 
 Headless status 的 ADB 失敗案例執行真正的 entry point，確認退出碼 1 且不誤報 `STOPPED`。其他 headless helper 案例未涵蓋 offline、missing serial 或錯誤 AVD。Desktop timeout 以 Bash `if` 包裝等待函式，最後一行 `TIMEOUT` 才是失敗分支依據；headless 等待案例直接檢查退出碼。
+
+Bootloader 測試以同一 serial 與暫存狀態檔模擬兩種模式。成功案例的狀態立即切換，超時案例在等待期間維持原狀。pytest 未涵蓋實機重啟延遲、ADB／Fastboot serial 不同、工具命令卡住或 `wait_for_android_boot` helper。
 
 ## 整合案例
 
@@ -74,6 +78,21 @@ make test-integration
 若已有 ready emulator，直接執行整合測試即可；headless start 會拒絕重複啟動。桌面模式可用 `make emulator-start`。
 
 AVD listing 與 boot 案例彼此獨立，不能證明正在執行的是設定中的 AVD，也不檢查 headless flags、固定 serial、acceleration 或 shutdown。
+
+## v0.5.4 文件同步驗證（2026-12-11）
+
+在 macOS Intel 上使用 Python 3.14.8、pytest 9.1.1。
+
+| 指令或檢查 | 結果 |
+| --- | --- |
+| `.venv/bin/python -m pytest --collect-only -q tests` | 收集 153 個案例，包含 151 個單元與 2 個 emulator 整合案例 |
+| `make test-unit`（允許本機程序存取） | 151 通過、2 未選取 |
+| `make test-integration` | 2 失敗、151 未選取。本機可存取 ADB 後，仍未列出 baseline AVD 或任何 online emulator |
+| `bash -n` 檢查 `scripts/` 下的 Git 追蹤腳本 | 47 支通過 |
+| `poetry check --lock` | 通過 |
+| 以 fake ADB／Fastboot 執行 Make 入口 | 驗證 enter、Fastboot visibility check、exit、cycle、環境變數 serial 回退、缺少 serial、錯誤 ADB serial 及 Fastboot 前置狀態不符 |
+
+沙箱內另有 4 個程序管理與清理案例失敗，允許本機程序存取後全部通過。整合測試需要已開機的 emulator，本次未建立 AVD 或啟動 emulator。實機 USB、Fastboot 與模式往返仍待驗證。 [模式切換指南](./adb-fastboot-lifecycle.md)
 
 ## v0.5.3 文件同步驗證（2026-12-09）
 
