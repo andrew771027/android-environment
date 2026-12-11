@@ -8,10 +8,10 @@ PROJECT_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 source "${PROJECT_ROOT}/scripts/lib/common.sh"
 source "${PROJECT_ROOT}/scripts/lib/bootloader.sh"
 
-SERIAL="${1:${DEVICE_SERIAL:-}}"
+SERIAL="${1:-${DEVICE_SERIAL:-}}"
 
 [[ -n "${SERIAL}" ]] || {
-    echo "[ERROR] SERIAL required >&2
+    echo "[ERROR] SERIAL required" >&2
     exit 1
 }
 
@@ -20,13 +20,13 @@ echo " ADB <-> Fastboot Lifecycle Test"
 echo "=========================================="
 echo
 
-"${PROJECT_ROOT}/scripts/lib/bootloader_enter.sh" \
+"${SCRIPT_DIR}/bootloader_enter.sh" \
     "${SERIAL}"
 
 echo
 
 
-"${PROJECT_ROOT}/scripts/lib/bootloader_exit.sh" \
+"${SCRIPT_DIR}/bootloader_exit.sh" \
     "${SERIAL}"
 
 

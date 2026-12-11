@@ -76,12 +76,12 @@ def make_fake_android_tools(
         f'STATE_FILE="{state_file}"\n'
         f'SERIAL="{SERIAL}"\n'
         "\n"
-        'state="4(cat "$STATE_FILE")"\n'
+        'state="$(cat "$STATE_FILE")"\n'
         "\n"
         'if [[ "$1" == "devices" ]]; then\n'
         "\n"
         '   if [[ "$state" == "fastboot" ]]; then\n'
-        '       printf %s\\tfastboot\\n "$SERIAL"\n'
+        '       printf "%s\\tfastboot\\n" "$SERIAL"\n'
         "   fi\n"
         "\n"
         "   exit 0\n"
@@ -89,7 +89,7 @@ def make_fake_android_tools(
         "\n"
         'if [[ "$1" == "-s" '
         '&& "$2" == "$SERIAL" '
-        '&& "$3" == "$reboot" ]]; then\n'
+        '&& "$3" == "reboot" ]]; then\n'
         "\n"
         '   echo "adb" > "$STATE_FILE"\n'
         "\n"
@@ -232,7 +232,8 @@ def test_reboot_to_android_changes_state(
     assert state_file.read_text(encoding="utf-8").strip() == "adb"
 
     after = run_bash(
-        f'adb_serial_ready "{SERIAL}"'
+        f'adb_serial_ready "{SERIAL}"',
+        env=env,
     )
 
     assert after.returncode == 0
@@ -267,7 +268,7 @@ def test_wait_for_adb_timeout(
 
     assert result.returncode != 0
 
-def test_wait_for_fastboot_susccess(
+def test_wait_for_fastboot_success(
     tmp_path: Path,
 ):
 
