@@ -90,6 +90,10 @@ Check a specific ADB transport with `make adb-connection SERIAL=ABC123` and try 
 
 If the device is missing from the ADB list, run `make usb-diagnostics` on Linux to check host USB visibility, group membership, and udev rule filenames. On macOS, the target checks whether `system_profiler` is available. See [USB diagnostics](./docs/usb-diagnostics.md) for the manual macOS listing command.
 
+## Switch between Android and Fastboot
+
+With a supported physical device authorized in ADB, run `make bootloader-cycle SERIAL=ABC123` to enter bootloader Fastboot and return to ADB. Use the same serial in both modes. The default waits are 30 seconds for Fastboot and 60 seconds for ADB. Returning successfully confirms ADB transport readiness. See [ADB ↔ Fastboot lifecycle](./docs/adb-fastboot-lifecycle.md).
+
 ## Select an ADB target
 
 Run `make device-inventory` to list ADB serials, types, and states. Use `make device-select SERIAL=ABC123` to confirm a specific target, or `env -u DEVICE_SERIAL make device-select SERIAL=` to select the only ready target. Pass the serial to subsequent commands, for example `adb -s ABC123 shell`. If selection exits 141, use the serial from the inventory directly. [Multi-device selection](./docs/multi-device.md)
@@ -122,6 +126,9 @@ Run `make device-inventory` to list ADB serials, types, and states. Use `make de
 | `make physical-device-check SERIAL=ABC123` | Check the selected ADB transport is authorized |
 | `make physical-device-facts SERIAL=ABC123` | Print identity, Android version, SDK, and build fingerprint |
 | `make fastboot-check SERIAL=` or `make fastboot-check SERIAL=ABC123` | List Fastboot serials or require a selected serial |
+| `make bootloader-enter SERIAL=ABC123` | Reboot from ADB into the bootloader and wait for the serial in Fastboot |
+| `make bootloader-exit SERIAL=ABC123` | Reboot from Fastboot and wait for the serial in ADB state `device` |
+| `make bootloader-cycle SERIAL=ABC123` | Run both transitions in sequence for the same serial |
 | `make usb-diagnostics` | List USB devices and report group and rule checks on Linux, or check for `system_profiler` on macOS |
 | `make` | Run the default target, `adb-connection`, for `emulator-5554` unless `SERIAL` is set |
 | `make device-inventory` | List local ADB serials, types, and states |
@@ -156,7 +163,7 @@ python -m pip install 'pytest>=9.1.1,<10.0.0'
 make test-unit
 ```
 
-Pytest collects 140 unit cases and 2 integration cases. Unit cases use fake SDK commands and temporary host processes; they do not start an Android emulator. Lifecycle cases need permission to inspect and signal their own test processes. Integration tests require the baseline AVD and an already booted emulator:
+Pytest collects 151 unit cases and 2 integration cases. Unit cases use fake SDK commands and temporary host processes; they do not start an Android emulator. Process management cases need permission to inspect and signal their own test processes. Integration tests require the baseline AVD and an already booted emulator:
 
 ```bash
 make test-integration
@@ -199,6 +206,7 @@ Edit `config/android.env` to change defaults other than `ANDROID_HOME`; these as
 | Check and recover ADB connections | [ADB connection and recovery](./docs/adb-connection.md) |
 | Diagnose host USB visibility | [USB diagnostics](./docs/usb-diagnostics.md) |
 | Connect physical hardware | [Physical devices](./docs/physical-device.md), [Fastboot](./docs/fastboot.md) |
+| Switch between ADB and Fastboot | [ADB ↔ Fastboot lifecycle](./docs/adb-fastboot-lifecycle.md) |
 | Run tests | [Testing](./docs/testing.md) |
 | Run CI smoke and understand cleanup | [CI and cleanup](./docs/ci-cleanup.md) |
 | Run a hosted emulator | [GitHub hosted emulator CI](./docs/hosted-emulator-ci.md) |

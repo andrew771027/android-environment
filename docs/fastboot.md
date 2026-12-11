@@ -1,4 +1,4 @@
-# Fastboot visibility — v0.5.1
+# Fastboot visibility
 
 ADB checks communicate with Android through `adbd`. Fastboot checks communicate with a device exposing a supported Fastboot interface, such as bootloader Fastboot or fastbootd. Run the checks separately for the device's current mode.
 
@@ -35,4 +35,4 @@ Unlike automatic ADB selection, multiple Fastboot devices are accepted when no s
 
 The script only calls `fastboot devices`. It does not initiate mode transitions, wait for a device, reboot, unlock, flash, erase, or format. A successful result proves visibility to this command, not flashing readiness or ADB authorization.
 
-Fake-tool tests cover presence and absence, explicit serial matching, argument precedence, environment fallback, and script exit messages. Real hardware and mode transitions remain unverified. See [physical devices](./physical-device.md) for Android-mode checks and [testing](./testing.md) for verification results.
+Fake-tool tests cover presence and absence, explicit serial matching, argument precedence, environment fallback, and script exit messages. For scripted reboots and serial polling, see [ADB ↔ Fastboot lifecycle](./adb-fastboot-lifecycle.md). Real hardware remains unverified. See [physical devices](./physical-device.md) for Android-mode checks and [testing](./testing.md) for verification results.

@@ -131,6 +131,6 @@ This installs the configured Build Tools version, defaulting to 36.0.0. It is in
 
 See [setup](./setup.md) for the SDK version scope, [emulator operation](./emulator.md) for daily commands, and [testing](./testing.md) for test results.
 
-## Physical-device checks in v0.5.0
+## Physical-device checks
 
-After enabling USB debugging and accepting the RSA prompt, run `make physical-device-check SERIAL=ABC123` and `make physical-device-facts SERIAL=ABC123` with the phone’s ADB serial. AVD creation and emulator acceleration are not required for these checks. See [physical devices](./physical-device.md) and the separate [Fastboot visibility check](./fastboot.md).
+After enabling USB debugging and accepting the RSA prompt, run `make physical-device-check SERIAL=ABC123` and `make physical-device-facts SERIAL=ABC123` with the phone’s ADB serial. AVD creation and emulator acceleration are not required for these checks. See [physical devices](./physical-device.md), [Fastboot visibility](./fastboot.md), and [ADB ↔ Fastboot lifecycle](./adb-fastboot-lifecycle.md).
