@@ -62,7 +62,7 @@ def make_fake_android_tools(
         encoding="utf-8",
     )
 
-    adb.chomd(0o755)
+    adb.chmod(0o755)
 
     # --------------------------------------------------
     # fake fastboot
