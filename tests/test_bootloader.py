@@ -87,7 +87,7 @@ def make_fake_android_tools(
         "   exit 0\n"
         "fi\n"
         "\n"
-        'if [[ "$1" == "-s" 
+        'if [[ "$1" == "-s" '
         '&& "$2 == "$SERIAL" '
         '&& "$3 == "$reboot" ]]; then \n'
         "\n"
