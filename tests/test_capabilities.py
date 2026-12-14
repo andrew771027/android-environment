@@ -101,7 +101,7 @@ def make_fake_adb(
 def run_bash(
     command: str,
     *,
-    env: dict[str, str]
+    env: dict[str, str],
 ) -> subprocess.CompletedProcess[str]:
 
     return subprocess.run(

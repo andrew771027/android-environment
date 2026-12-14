@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-# Android Environment v-.5.5
+# Android Environment v0.5.5
 # Device capability detection helpers
 
 # --------------------------------------------------
