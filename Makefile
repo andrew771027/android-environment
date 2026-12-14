@@ -1,6 +1,7 @@
 PYTHON ?= $(if $(wildcard .venv/bin/python),.venv/bin/python,python3)
 
 SERIAL=emulator-5554
+FEATURE=android.hardware.camera
 
 .DEFAULT_GOAL := adb-connection
 
@@ -15,7 +16,9 @@ SERIAL=emulator-5554
 	bootstrap \
 	clean \
 	create-avd \
+	device-capabilities \
 	device-inventory \
+	device-require \
 	device-select \
 	devices \
 	doctor \
@@ -75,8 +78,16 @@ clean:
 create-avd:
 	./scripts/create_avd.sh
 
+device-capabilities:
+	./scripts/device_capabilities.sh "$(SERIAL)"
+
 device-inventory:
 	./scripts/device_inventory.sh
+
+device-require:
+	./scripts/require_capability.sh \
+		"$(SERIAL)" \
+		"$(FEATURE)"
 
 device-select:
 	./scripts/select_device.sh "$(SERIAL)"
