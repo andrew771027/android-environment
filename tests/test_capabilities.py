@@ -4,7 +4,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
-LIB = ROOT / "scripts" / "lib" / "capabilites.sh"
+LIB = ROOT / "scripts" / "lib" / "capabilities.sh"
 
 SERIAL = "ABC123"
 
@@ -295,5 +295,7 @@ def test_feature_inventory(
     )
 
     assert result.returncode == 0
-    assert "android.hardware.camera" in result.stdout
-    assert "android.hardware.nfc" in result.stdout
+    assert result.stdout.splitlines() == [
+        "android.hardware.camera",
+        "android.hardware.nfc",
+    ]

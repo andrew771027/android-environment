@@ -81,7 +81,7 @@ capability_abi_list(){
 
     capability_getprop \
         "$1" \
-        "ro.build.cpu.abilist"
+        "ro.product.cpu.abilist"
 
 }
 
@@ -96,7 +96,7 @@ capability_features(){
     adb -s "${serial}" \
         shell pm list features \
         2>/dev/null |
-        tr -d '\r'
+        tr -d '\r' |
         sed -n 's/^feature://p'
 
 }
@@ -137,6 +137,6 @@ capability_display_density(){
         2>/dev/null |
         tr -d '\r'  |
         sed -n \
-            's/^Phusical density: //p' |
+            's/^Physical density: //p' |
         head -n 1
 }
