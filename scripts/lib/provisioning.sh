@@ -89,6 +89,21 @@ fastboot_current_slot(){
 
 }
 
+fastboot_unlocked_value() {
+
+    fastboot_getvar \
+        "$1" \
+        "unlocked"
+}
+
+fastboot_is_unlocked() {
+
+    local serial="${1:?serial required}"
+
+    [[ "$(fastboot_unlocked_value "${serial}")" == "yes" ]]
+}
+
+
 # --------------------------------------------------
 # Mode detection
 # --------------------------------------------------

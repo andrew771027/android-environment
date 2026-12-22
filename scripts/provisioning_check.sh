@@ -67,32 +67,26 @@ case "${mode}" in
             fastboot_current_slot  ${SERIAL}"
         )"
 
-        echo "Fastboot:"
-        echo "  Product: ${product:-unknown}"
-        echo "  Cuurent slot: ${slot:-unknown}"
+        unlocked="$(
+            fastboot_unlocked_value \
+                "${SERIAL}"
+        )"
 
-
-        if fastboot_unlocked "${SERIAL}"; then
-
-            echo " Unlocked: yes"
-        
-        else
-
-            echo " Unlocked: no / unavailable"
-        
-        fi
+        echo "Fastboot: metadata:"
+        echo "  Product:        ${product:-unknown}"
+        echo "  Current slot:   ${slot:-unknown}"
+        echo "  Unlocked:       ${unlocked:-unknown}"
 
         ;;
     
     *)
 
-        die "Unable to determine device provisioning mode"
+        die "Unable to determine provisioning mode for ${SERIAL}"
 
         ;;
-
 esac
 
-[[ "${mode_rc} -eq 0 ]] ||
+[[ "${mode_rc}" -eq 0 ]] ||
     exit "${mode_rc}"
 
 
