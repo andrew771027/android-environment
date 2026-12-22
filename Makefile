@@ -2,6 +2,8 @@ PYTHON ?= $(if $(wildcard .venv/bin/python),.venv/bin/python,python3)
 
 SERIAL=emulator-5554
 FEATURE=android.hardware.camera
+IMAGE_DIR=tests/fixtures/factory_image
+PRODUCT=test_device
 
 .DEFAULT_GOAL := adb-connection
 
@@ -27,6 +29,8 @@ FEATURE=android.hardware.camera
 	emulator-status \
 	emulator-stop \
 	emulator-wait \
+	factory-image-inspect \
+	factory-image-validate \
 	fastboot-check \
 	headless-smoke \
 	headless-start \
@@ -39,6 +43,7 @@ FEATURE=android.hardware.camera
 	kvm-check \
 	physical-device-check \
 	physical-device-facts \
+	provisioning-check \
 	shell \
 	smoke \
 	test-integration \
@@ -113,6 +118,16 @@ emulator-stop:
 emulator-wait:
 	./scripts/wait_for_emulator.sh
 
+factory-image-inspect:
+	python scripts/inspect_factory_image.py \
+		"$(IMAGE_DIR)"
+
+
+factory-image-validate:
+	python scripts/validate_factory_image.py \
+		"$(IMAGE_DIR)" \
+		--expected-product "$(PRODUCT)"
+
 fastboot-check:
 	./scripts/fastboot_check.sh "$(SERIAL)"
 
@@ -149,6 +164,9 @@ physical-device-check:
 
 physical-device-facts:
 	./scripts/physical_device_facts.sh "$(SERIAL)"
+
+provisioning-check:
+	./scripts/provisioning_check.sh "$(SERIAL)"
 
 shell:
 	adb shell
