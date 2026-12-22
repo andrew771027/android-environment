@@ -5,20 +5,20 @@ import hashlib
 import json
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from zipfile import Zipfile
+
 
 @dataclass(frozen=True)
 class PartitionImage:
-    name: str
+    partition: str
     file: str
-    file_bytes: int
+    size_bytes: int
     sha256: str
 
 
 @dataclass(frozen=True)
 class FactoryImageManifest:
-    archive: str
-    android_info: dict[str, str]
+    directory: str
+    metadata: dict[str, str]
     partitions: list[PartitionImage]
 
 
@@ -27,15 +27,18 @@ def sha256_file(path: Path) -> str:
 
     with path.open("rb") as stream:
         for chunk in iter(
-            lambda: stream.read(1024 * 1024), b"",
+            lambda: stream.read(1024 * 1024),
+            b"",
         ):
-    
+
             digest.update(chunk)
-    
+
     return digest.hexdigest()
 
 
-def parse_android_info(path: Path,) -> dict[str, str]:
+def parse_android_info(
+    path: Path,
+) -> dict[str, str]:
 
     result: dict[str, str] = {}
 
@@ -55,6 +58,7 @@ def parse_android_info(path: Path,) -> dict[str, str]:
 
     return result
 
+
 def discover_partition_images(
     directory: Path,
 ) -> list[PartitionImage]:
@@ -65,7 +69,7 @@ def discover_partition_images(
 
         result.append(
             PartitionImage(
-                name=image.stem,
+                partition=image.stem,
                 file=image.name,
                 size_bytes=image.stat().st_size,
                 sha256=sha256_file(image),
@@ -74,45 +78,29 @@ def discover_partition_images(
 
     return result
 
+
 def inspect_factory_image(directory: Path) -> FactoryImageManifest:
 
     if not directory.exists():
-        raise ValueError(
-            f"Factory Image directory does not exist: {directory}"
-        )
+        raise ValueError(f"Factory Image directory does not exist: {directory}")
 
     if not directory.is_dir():
-        raise ValueError(
-            f"Factory Image path is not a directory: {directory}"
-        )
+        raise ValueError(f"Factory Image path is not a directory: {directory}")
 
     android_info_path = directory / "android-info.txt"
 
     if not android_info_path.exists():
-        raise ValueError(
-            "android-info.txt is missing"
-        )
+        raise ValueError("android-info.txt is missing")
 
-    metadata = parse_android_info(
-        directory
-        / "android-info.txt"
-    )
+    metadata = parse_android_info(directory / "android-info.txt")
 
-    partitions = (
-        discover_partition_images(
-            directory
-        )
-    )
+    partitions = discover_partition_images(directory)
 
     if not partitions:
-        raise ValueError(
-            "No partition images found"
-        )
+        raise ValueError("No partition images found")
 
     return FactoryImageManifest(
-        directory=str(
-            directory.resolve()
-        ),
+        directory=str(directory.resolve()),
         metadata=metadata,
         partitions=partitions,
     )
@@ -122,30 +110,18 @@ def print_human(
     manifest: FactoryImageManifest,
 ) -> None:
 
-    print(
-        "=========================================="
-    )
-    print(
-        " Factory Image Inspection"
-    )
-    print(
-        "=========================================="
-    )
+    print("==========================================")
+    print(" Factory Image Inspection")
+    print("==========================================")
     print()
 
-    print(
-        f"Directory: {manifest.directory}"
-    )
+    print(f"Directory: {manifest.directory}")
 
     print()
     print("Metadata:")
 
-    for key, value in (
-        manifest.metadata.items()
-    ):
-        print(
-            f"  {key}: {value}"
-        )
+    for key, value in manifest.metadata.items():
+        print(f"  {key}: {value}")
 
     print()
     print("Partition Images:")
@@ -176,9 +152,7 @@ def main() -> int:
 
     try:
 
-        manifest = (
-            inspect_factory_image(args.directory)
-        )
+        manifest = inspect_factory_image(args.directory)
 
     except ValueError as error:
 
@@ -197,8 +171,9 @@ def main() -> int:
     else:
 
         print_human(manifest)
-        
+
     return 0
+
 
 if __name__ == "__main__":
     raise SystemExit(main())

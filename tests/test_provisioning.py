@@ -34,18 +34,18 @@ def make_fake_tools(
     adb = bin_dir / "adb"
 
     adb.write_text(
-        "#1/usr/bin/env bash\n"
+        "#!/usr/bin/env bash\n"
         "\n"
         f'SERIAL="{SERIAL}"\n'
         f'STATE_FILE="{state_file}"\n'
         "\n"
         'state="$(cat "$STATE_FILE")"\n'
         '\n'
-        'if [[ "$1" == "device" ]]; then\n'
-        '   echo "List of devices attached\n'
+        'if [[ "$1" == "devices" ]]; then\n'
+        '   echo "List of devices attached"\n'
         "\n"
         '   if [[ "$state" == "adb" ]]; then\n'
-        '       printf %s\\tdevice\\n"  "$SERIAL"\n'
+        '       printf "%s\\tdevice\\n"  "$SERIAL"\n'
         "   fi\n"
         "   exit 0\n"
         "fi\n"
@@ -68,9 +68,10 @@ def make_fake_tools(
         f'SERIAL="{SERIAL}"\n'
         f'STATE_FILE="{state_file}"\n'
         "\n"
-        'state="$(cat "STATE_FILE")"\n'
+        'state="$(cat "$STATE_FILE")"\n'
         "\n"
         'if [[ "$1" == "devices" ]]; then\n'
+        '   if [[ "$state" == "fastboot" ]]; then\n'
         '       printf "%s\\tfastboot\\n" "$SERIAL"\n'
         "   fi\n"
         "\n"
@@ -81,7 +82,7 @@ def make_fake_tools(
         '&& "$2" == "$SERIAL" '
         '&& "$3" == "getvar" ]]; then\n'
         "\n"
-        '   case "$4 in\n'
+        '   case "$4" in\n'
         "\n"
         '       product)\n'
         f'          echo "product: {product}" >&2\n'
@@ -91,7 +92,7 @@ def make_fake_tools(
         "       ;;\n"
         "\n"
         '       unlocked)\n'
-        f'          echo "unlocked: {unlocked} >&2\n'
+        f'          echo "unlocked: {unlocked}" >&2\n'
         "       ;;\n"
         "\n"
         "   esac\n"
@@ -173,7 +174,7 @@ def test_unknown_mode_fails(
     )
 
     result = run_bash(
-        f'detect_provisioning_mode "{SERIAL}',
+        f'detect_provisioning_mode "{SERIAL}"',
         env=env,
     )
 

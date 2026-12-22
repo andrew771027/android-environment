@@ -22,20 +22,19 @@ ROOT = Path(__file__).resolve().parents[1]
 
 FIXTURE = ROOT / "tests" / "fixtures" / "factory_image"
 
+
 def test_parse_android_info():
 
     result = parse_android_info(FIXTURE / "android-info.txt")
 
-    assert result["product product"] == "test_device"
+    assert result["require product"] == "test_device"
     assert result["build-id"] == "TEST.2026.001"
 
 
-def test_sha256_is_stable(
-    tmp_path: Path
-):
+def test_sha256_is_stable(tmp_path: Path):
     image = tmp_path / "boot.img"
 
-    image.write_text(b"boot-image")
+    image.write_bytes(b"boot-image")
 
     first = sha256_file(image)
     second = sha256_file(image)
@@ -46,41 +45,29 @@ def test_sha256_is_stable(
 
 def test_discover_partition_images():
 
-    images = discover_partition_images(
-        FIXTURE
-    )
+    images = discover_partition_images(FIXTURE)
 
     names = {image.partition for image in images}
 
     assert names == {
         "boot",
         "vendor_boot",
-        "vbmeta",            
+        "vbmeta",
     }
 
 
 def test_factory_image_inventory():
 
-    manifest = inspect_factory_image(
-        FIXTURE
-    )
+    manifest = inspect_factory_image(FIXTURE)
 
-    assert (manifest.metadata[
-        "product product"
-        ] 
-        == "test_device"
-    )
+    assert manifest.metadata["require product"] == "test_device"
 
-    assert len(
-        manifest.partitions
-    ) == 3
+    assert len(manifest.partitions) == 3
 
 
 def test_partitions_hashes_are_recorded():
 
-    manifest = inspect_factory_image(
-        FIXTURE
-    )
+    manifest = inspect_factory_image(FIXTURE)
 
     for image in manifest.partitions:
 
@@ -92,17 +79,14 @@ def test_partitions_hashes_are_recorded():
 def test_missing_android_info_fails(
     tmp_path: Path,
 ):
-    (tmp_path / "boot.img").write_text(
-        b"boot"
-    )
+    (tmp_path / "boot.img").write_bytes(b"boot")
 
     with pytest.raises(
         ValueError,
         match="android-info.txt",
     ):
-        inspect_factory_image(
-            tmp_path
-        )
+        inspect_factory_image(tmp_path)
+
 
 def test_no_partition_images_fails(
     tmp_path: Path,
@@ -117,37 +101,26 @@ def test_no_partition_images_fails(
         match="No partition images",
     ):
 
-        inspect_factory_image(
-            tmp_path
-        )
+        inspect_factory_image(tmp_path)
+
 
 def test_metadata_product():
 
-    manifest = inspect_factory_image(
-        FIXTURE
-    )
+    manifest = inspect_factory_image(FIXTURE)
 
-    assert metadata_product(
-        manifest
-    ) == "test_device"
+    assert metadata_product(manifest) == "test_device"
 
 
 def test_validate_matching_product():
 
-    manifest = inspect_factory_image(
-        FIXTURE
-    )
+    manifest = inspect_factory_image(FIXTURE)
 
-    validate_product(
-        manifest,
-        "test_device"
-    )
+    validate_product(manifest, "test_device")
+
 
 def test_validate_wrong_product_fails():
 
-    manifest = inspect_factory_image(
-        FIXTURE
-    )
+    manifest = inspect_factory_image(FIXTURE)
 
     with pytest.raises(
         ValueError,
@@ -162,9 +135,7 @@ def test_validate_wrong_product_fails():
 
 def test_required_partitions_exist():
 
-    manifest = inspect_factory_image(
-        FIXTURE
-    )
+    manifest = inspect_factory_image(FIXTURE)
 
     validate_required_partitions(
         manifest,
@@ -174,11 +145,10 @@ def test_required_partitions_exist():
         ),
     )
 
+
 def test_missing_required_partition_fails():
 
-    manifest = inspect_factory_image(
-        FIXTURE
-    )
+    manifest = inspect_factory_image(FIXTURE)
 
     with pytest.raises(
         ValueError,
@@ -196,15 +166,14 @@ def test_missing_required_partition_fails():
 
 def test_partition_names():
 
-    manifest = inspect_factory_image(
-        FIXTURE
-    )
+    manifest = inspect_factory_image(FIXTURE)
 
     assert image_partition_names(manifest) == {
         "boot",
         "vendor_boot",
         "vbmeta",
     }
+
 
 def test_empty_partition_fails(
     tmp_path: Path,
@@ -214,26 +183,21 @@ def test_empty_partition_fails(
         encoding="utf-8",
     )
 
-    (tmp_path / "boot.img").write_text(
-        b""
-    )
+    (tmp_path / "boot.img").write_bytes(b"")
 
-    manifest = inspect_factory_image(
-        tmp_path
-    )
+    manifest = inspect_factory_image(tmp_path)
 
-    with pytest.faises(
+    with pytest.raises(
         ValueError,
         match="Empty partition",
     ):
 
         validate_non_empty_images(manifest)
 
+
 def test_full_factory_image_validation():
 
-    manifest = inspect_factory_image(
-        FIXTURE
-    )
+    manifest = inspect_factory_image(FIXTURE)
 
     result = validate_factory_image(
         manifest,

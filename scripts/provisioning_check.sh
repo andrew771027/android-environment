@@ -49,7 +49,7 @@ case "${mode}" in
         log_ok "Device is running Android"
 
         echo
-        echo "Provisioning mytation is not performed."
+        echo "No changes were made to the device."
         echo "Use bootloader lifecycle explicitly before"
         echo "running provisioning operations."
 
@@ -64,7 +64,7 @@ case "${mode}" in
         )"
 
         slot="$(
-            fastboot_current_slot  ${SERIAL}"
+            fastboot_current_slot "${SERIAL}"
         )"
 
         unlocked="$(

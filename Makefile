@@ -124,7 +124,7 @@ factory-image-inspect:
 
 
 factory-image-validate:
-	python scripts/validate_factory_image.py \
+	python -m scripts.validate_factory_image \
 		"$(IMAGE_DIR)" \
 		--expected-product "$(PRODUCT)"
 

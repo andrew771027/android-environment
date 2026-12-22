@@ -1,18 +1,16 @@
 #!/usr/bin/env python3
 
 import argparse
-import hashlib
-import json
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
 from pathlib import Path
-from zipfile import Zipfile
 
-from inspect_factory_image import FactoryImageManifest, inspect_factory_image
+from scripts.inspect_factory_image import FactoryImageManifest, inspect_factory_image
 
 DEFAULT_REQUIRED_PARTITIONS = (
     "boot",
     "vbmeta",
 )
+
 
 @dataclass(frozen=True)
 class ValidationResult:
@@ -20,13 +18,12 @@ class ValidationResult:
     actual_product: str | None
     required_partitions: tuple[str, ...]
 
+
 def image_partition_names(
-        manifest: FactoryImageManifest,
+    manifest: FactoryImageManifest,
 ) -> set[str]:
 
-    return {
-        image.partition for image in manifest.partitions
-    }
+    return {image.partition for image in manifest.partitions}
 
 
 def metadata_product(
@@ -41,9 +38,8 @@ def metadata_product(
     #
     # "require product": "test_device"
 
-    return manifest.metadata.get(
-        "require product"
-    )
+    return manifest.metadata.get("require product")
+
 
 def validate_product(
     manifest: FactoryImageManifest,
@@ -54,9 +50,7 @@ def validate_product(
 
     if actual is None:
 
-        raise ValueError(
-            "Factory Image does not declare require product"
-        )
+        raise ValueError("Factory Image does not declare require product")
 
     if actual != expected_product:
 
@@ -66,6 +60,7 @@ def validate_product(
             f"actual={actual}"
         )
 
+
 def validate_required_partitions(
     manifest: FactoryImageManifest,
     required: tuple[str, ...],
@@ -73,44 +68,29 @@ def validate_required_partitions(
 
     available = image_partition_names(manifest)
 
-    missing = [
-        partition 
-        for partition in required
-        if partition not in available
-    ]
+    missing = [partition for partition in required if partition not in available]
 
     if missing:
 
-        raise ValueError(
-            "Missing required partition image: "
-            + ", ".join(missing)
-        )
+        raise ValueError("Missing required partition image: " + ", ".join(missing))
 
 
 def validate_non_empty_images(
     manifest: FactoryImageManifest,
 ) -> None:
 
-    empty = [
-        image.partition
-        for image in manifest.partitions
-        if image.size_bytes <= 0
-    ]
+    empty = [image.partition for image in manifest.partitions if image.size_bytes <= 0]
 
     if empty:
 
-        raise ValueError(
-            "Empty partition images: "
-            + ", ".join(empty)
-        )
+        raise ValueError("Empty partition images: " + ", ".join(empty))
+
 
 def validate_factory_image(
     manifest: FactoryImageManifest,
     *,
     expected_product: str,
-    required_partitions: tuple[str, ...] = (
-        DEFAULT_REQUIRED_PARTITIONS
-    ),
+    required_partitions: tuple[str, ...] = (DEFAULT_REQUIRED_PARTITIONS),
 ) -> ValidationResult:
 
     validate_product(
@@ -123,15 +103,14 @@ def validate_factory_image(
         required_partitions,
     )
 
-    validate_non_empty_images(
-        manifest
-    )
+    validate_non_empty_images(manifest)
 
     return ValidationResult(
         expected_product=expected_product,
         actual_product=metadata_product(manifest),
         required_partitions=required_partitions,
     )
+
 
 def main() -> int:
 
@@ -157,68 +136,41 @@ def main() -> int:
 
     try:
 
-        manifest = inspect_factory_image(
-            args.directory
-        )
+        manifest = inspect_factory_image(args.directory)
 
-        required = tuple(
-            args.require_partition
-        )
+        required = tuple(args.require_partition)
 
         if not required:
-            required = (
-                DEFAULT_REQUIRED_PARTITIONS
-            )
+            required = DEFAULT_REQUIRED_PARTITIONS
 
         result = validate_factory_image(
             manifest,
-            expected_product=(
-                args.expected_product,
-            ),
+            expected_product=args.expected_product,
             required_partitions=required,
         )
 
     except ValueError as error:
 
-        print(
-            f"[ERROR] {error}"
-        )
+        print(f"[ERROR] {error}")
 
         return 1
 
-    print(
-        "=========================================="
-    )
-    print(
-        " Factory Image Validation PASSED"
-    )
-    print(
-        "=========================================="
-    )
+    print("==========================================")
+    print(" Factory Image Validation PASSED")
+    print("==========================================")
     print()
 
-    print(
-        f"Expected product: "
-        f"{result.expected_product}"
-    )
+    print(f"Expected product: " f"{result.expected_product}")
 
-    print(
-        f"Image product:    "
-        f"{result.actual_product}"
-    )
+    print(f"Image product:    " f"{result.actual_product}")
 
-    print(
-        "Required partitions:"
-    )
+    print("Required partitions:")
 
-    for partition in (
-        result.required_partitions
-    ):
-        print(
-            f"  - {partition}"
-        )
+    for partition in result.required_partitions:
+        print(f"  - {partition}")
 
     return 0
+
 
 if __name__ == "__main__":
     raise SystemExit(main())

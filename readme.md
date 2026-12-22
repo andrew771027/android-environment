@@ -98,6 +98,19 @@ With a supported physical device authorized in ADB, run `make bootloader-cycle S
 
 Run `make device-inventory` to list ADB serials, types, and states. Use `make device-select SERIAL=ABC123` to confirm a specific target, or `env -u DEVICE_SERIAL make device-select SERIAL=` to select the only ready target. Pass the serial to subsequent commands, for example `adb -s ABC123 shell`. If selection exits 141, use the serial from the inventory directly. [Multi-device selection](./docs/multi-device.md)
 
+## Check a device and inspect a factory image
+
+Run `make provisioning-check SERIAL=ABC123` with both `adb` and `fastboot` on PATH. Replace ABC123 with the target serial. Omitting SERIAL selects `emulator-5554`. This reads the current mode without rebooting or flashing the device.
+
+For an offline example, use Python 3.11+ available as `python` from the repository root. Both commands default to the small test fixture and validation expects `test_device`.
+
+```bash
+make factory-image-inspect
+make factory-image-validate
+```
+
+For your own files, set `IMAGE_DIR` to the extracted directory containing `android-info.txt` and the partition images. Pass the expected product with `PRODUCT`. Validation uses that value independently of the device check. A pass does not establish firmware authenticity or compatibility with a connected device.
+
 ## Commands
 
 | Command | Action |
@@ -126,6 +139,10 @@ Run `make device-inventory` to list ADB serials, types, and states. Use `make de
 | `make physical-device-check SERIAL=ABC123` | Check the selected ADB transport is authorized |
 | `make physical-device-facts SERIAL=ABC123` | Print identity, Android version, SDK, and build fingerprint |
 | `make fastboot-check SERIAL=` or `make fastboot-check SERIAL=ABC123` | List Fastboot serials or require a selected serial |
+| `make device-capabilities SERIAL=ABC123` | Report Android device properties, display and features |
+| `make provisioning-check SERIAL=ABC123` | Detect Android or Fastboot and report available Fastboot metadata |
+| `make factory-image-inspect IMAGE_DIR=path/to/images` | List metadata, partition sizes and hash prefixes |
+| `make factory-image-validate IMAGE_DIR=path/to/images PRODUCT=example_device` | Check product, required partitions and nonempty images |
 | `make bootloader-enter SERIAL=ABC123` | Reboot from ADB into the bootloader and wait for the serial in Fastboot |
 | `make bootloader-exit SERIAL=ABC123` | Reboot from Fastboot and wait for the serial in ADB state `device` |
 | `make bootloader-cycle SERIAL=ABC123` | Run both transitions in sequence for the same serial |
@@ -163,7 +180,7 @@ python -m pip install 'pytest>=9.1.1,<10.0.0'
 make test-unit
 ```
 
-Pytest collects 151 unit cases and 2 integration cases. Unit cases use fake SDK commands and temporary host processes; they do not start an Android emulator. Process management cases need permission to inspect and signal their own test processes. Integration tests require the baseline AVD and an already booted emulator:
+Pytest collects 184 unit cases and 2 integration cases. Unit cases use fake SDK commands and temporary host processes; they do not start an Android emulator. Process management cases need permission to inspect and signal their own test processes. Integration tests require the baseline AVD and an already booted emulator:
 
 ```bash
 make test-integration
@@ -194,7 +211,7 @@ Edit `config/android.env` to change defaults other than `ANDROID_HOME`; these as
 | Install the environment | [Setup](./docs/setup.md), [macOS](./docs/macos.md), [Linux](./docs/linux.md) |
 | Configure paths and defaults | [Configuration](./docs/configuration.md) |
 | Understand host-to-image selection | [Architecture detection](./docs/architecture_detection.md) |
-| Diagnose provisioning | [Validation](./docs/validation.md) |
+| Validate SDK and AVD setup | [Validation](./docs/validation.md) |
 | Run a desktop emulator | [Emulator guide](./docs/emulator.md) |
 | Inspect desktop lifecycle behavior | [Lifecycle reference](./docs/emulator-lifecycle.md) |
 | Check Linux acceleration | [Linux and KVM](./docs/linux-kvm.md) |
@@ -207,6 +224,8 @@ Edit `config/android.env` to change defaults other than `ANDROID_HOME`; these as
 | Diagnose host USB visibility | [USB diagnostics](./docs/usb-diagnostics.md) |
 | Connect physical hardware | [Physical devices](./docs/physical-device.md), [Fastboot](./docs/fastboot.md) |
 | Switch between ADB and Fastboot | [ADB ↔ Fastboot lifecycle](./docs/adb-fastboot-lifecycle.md) |
+| Inspect device capabilities | [Capabilities](./docs/device-capabilities.md) |
+| Check device mode and image inputs | [Provisioning Foundation](./docs/provisioning-fundation.md), [Factory Image Inspection & Validation](./docs/factory-image.md) |
 | Run tests | [Testing](./docs/testing.md) |
 | Run CI smoke and understand cleanup | [CI and cleanup](./docs/ci-cleanup.md) |
 | Run a hosted emulator | [GitHub hosted emulator CI](./docs/hosted-emulator-ci.md) |

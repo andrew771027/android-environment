@@ -1,6 +1,6 @@
 # Android Environment roadmap
 
-目前文件與 `pyproject.toml` 的目標版本為 **v0.5.4**。已實作表示原始碼存在；實測範圍與限制請見 [testing](./docs/testing.md)。
+目前文件與 `pyproject.toml` 的目標版本為 **v0.6.1**。已實作表示原始碼存在；實測範圍與限制請見 [testing](./docs/testing.md)。
 
 | 版本 | 範圍 | 狀態 |
 | --- | --- | --- |
@@ -18,8 +18,26 @@
 | v0.5.1 | Host USB diagnostics helpers 與 Make 入口 | Linux 入口已實作，macOS 入口只檢查工具 |
 | v0.5.2 | ADB 連線狀態與復原、AVD 建立診斷 | 已實作 |
 | v0.5.3 | ADB 裝置清單與多裝置選擇 | 已實作 |
-| **v0.5.4** | **ADB 與 Fastboot 模式切換流程** | **目前目標，151 個單元案例、2 個 emulator 整合案例** |
+| v0.5.4 | ADB 與 Fastboot 模式切換流程 | 已實作 |
+| v0.5.5 | Device Capability Detection | 已實作，涵蓋裝置屬性、螢幕與功能清單 |
+| v0.6.0 | Provisioning Foundation | 已實作唯讀模式偵測與 Fastboot 資訊查詢 |
+| **v0.6.1** | **Factory Image Inspection & Validation** | **目前目標，184 個單元案例、2 個整合案例** |
 | v1.0 | 可重現 Mac／Linux workstation、emulator／physical Pixel、health check、CI verification | 長期目標 |
+
+## v0.6.1 Factory Image Inspection & Validation
+
+- `make factory-image-inspect` 讀取已解壓目錄的 metadata、分割區名稱、大小與 SHA-256。Python CLI 支援 JSON 輸出。
+- `make factory-image-validate` 比對指定的產品名稱，預設要求 `boot` 和 `vbmeta`，並檢查所有映像檔大小。新增 15 個離線案例。
+- 本版不會自動比對連線裝置、驗證簽章或刷機。後續規劃為 build 相容性檢查。詳見 [Factory Image](./docs/factory-image.md)。
+
+## v0.6.0 Provisioning Foundation
+
+- `make provisioning-check` 依序檢查指定 serial 的 ADB 與 Fastboot 狀態。Fastboot 模式會查詢 product、current-slot 與 unlocked，無法辨識模式時回傳失敗。
+- 新增 7 個模擬案例，涵蓋模式判斷與 Fastboot 變數。此命令不會重啟、解鎖或寫入裝置。詳見 [Provisioning Foundation](./docs/provisioning-fundation.md)。
+
+## v0.5.5 Device Capability Detection
+
+`make device-capabilities` 讀取 Android 裝置資訊，新增 11 個模擬案例。詳見 [Device capabilities](./docs/device-capabilities.md)。
 
 ## v0.5.4 範圍
 
@@ -84,7 +102,7 @@ macOS 手動列出 USB 裝置的指令與各平台限制見 [USB diagnostics](./
 
 ## 驗證與後續工作
 
-v0.5.4 執行結果、環境與歷史紀錄見 [testing](./docs/testing.md)。整合案例使用既有 emulator，只檢查 AVD listing 與 boot completion；不代表完整啟停、owned cleanup 或所有平台已實測。
+v0.6.1 執行結果、環境與歷史紀錄見 [testing](./docs/testing.md)。整合案例使用既有 emulator，只檢查 AVD listing 與 boot completion；不代表完整啟停、owned cleanup 或所有平台已實測。
 
 後續工作包括：
 
@@ -99,4 +117,4 @@ v0.5.4 執行結果、環境與歷史紀錄見 [testing](./docs/testing.md)。�
 
 ## Release 狀態
 
-依 [commit manual](./commit_manual.md)，release 需要 source、tests、README、docs、roadmap、project version 與驗證結果一致。工作區 project version 為 `0.5.4`。待建立 release commit 後，將 `v0.5.4` tag 指向該 commit。
+依 [commit manual](./commit_manual.md)，release 需要 source、tests、README、docs、roadmap、project version 與驗證結果一致。工作區 project version 為 `0.6.1`。待建立 release commit 後，將 `v0.6.1` tag 指向該 commit。

@@ -105,3 +105,15 @@ This release retains API 36 and the existing SDK management tools. See [setup](.
 | `ADB_WAIT_TIMEOUT` | 60 seconds | The serial to appear in ADB state `device` |
 
 The scripts read these settings from the environment. See [ADB ↔ Fastboot lifecycle](./adb-fastboot-lifecycle.md) for command examples and polling behavior.
+
+## Device preflight and offline image checks
+
+Pass overrides on the Make command line. These targets do not read `config/android.env`.
+
+| Make variable | Default | Used by |
+| --- | --- | --- |
+| `SERIAL` | `emulator-5554` | [Provisioning preflight](./provisioning-fundation.md) requires a serial. Use `SERIAL=` to fall back to an exported `DEVICE_SERIAL`. |
+| `IMAGE_DIR` | `tests/fixtures/factory_image` | Both [factory image commands](./factory-image.md) read an extracted directory relative to the working directory or an absolute path. |
+| `PRODUCT` | `test_device` | Validation compares this string with the value of `require product`. |
+
+The image targets invoke `python` on PATH directly. Activate the project environment first if needed. The Make variable `PYTHON` used by the test targets has no effect on these commands.

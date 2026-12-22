@@ -1,33 +1,30 @@
-# Android Environment v0.6 — Device Provisioning
+# Android Environment v0.6.0 — Provisioning Foundation
 
-## Overview
+## Check the device mode
 
-Android Environment v0.6 introduces device provisioning concepts for physical Android devices.
+Run the [preflight script](../scripts/provisioning_check.sh) from the repository root with both `adb` and `fastboot` on PATH.
 
-Previous versions focused on discovering, connecting to, selecting, and operating Android execution targets.
-
-v0.6 moves one layer deeper:
-
-```text
-Device Connectivity
-        |
-        v
-Device Lifecycle
-        |
-        v
-Device Capability
-        |
-        v
-Device Provisioning
+```bash
+make provisioning-check
+make provisioning-check SERIAL=ABC123
+DEVICE_SERIAL=ABC123 make provisioning-check SERIAL=
 ```
 
-Provisioning answers:
+The first command checks `emulator-5554`. Replace ABC123 with your serial. A nonempty positional serial takes precedence over `DEVICE_SERIAL`. If both are empty the script fails.
 
-> Can this device be safely prepared with a specific Android build?
+The [mode helper](../scripts/lib/provisioning.sh) checks the exact serial in this order.
 
-This is different from simply communicating with the device through ADB or Fastboot.
+| Observation | Mode | Result |
+| --- | --- | --- |
+| `adb devices` reports state `device` | `android` | Reports transport readiness. Boot completion is a separate check. |
+| Otherwise the serial appears in `fastboot devices` | `fastboot` | Queries `product`, `current-slot` and `unlocked` using `fastboot -s SERIAL getvar`. |
+| Neither check matches | `unknown` | Exits with an error. Check the serial, transport and ADB authorization. |
 
----
+Empty Fastboot values display as `unknown`. A failed query can stop the script under `pipefail`. A locked device can pass preflight. The helper does not distinguish bootloader Fastboot from fastbootd.
+
+Preflight never switches modes, unlocks or flashes the device. See [ADB and Fastboot lifecycle](./adb-fastboot-lifecycle.md) for explicit transitions. The [offline image checks](./factory-image.md) added in v0.6.1 run independently.
+
+The following sections describe the broader design. Recovery detection, compatibility checks, plan generation and flashing remain outside the implemented preflight.
 
 ## Safety Model
 
@@ -207,7 +204,7 @@ before constructing a provisioning plan.
 
 ## Factory Image Inspection
 
-Android Environment should extract a Factory Image into a structured manifest.
+The v0.6.1 inspector reads an already extracted directory and can print a JSON manifest.
 
 Example:
 
@@ -235,11 +232,11 @@ file size
 SHA-256
 ```
 
-This creates an immutable description of the provisioning input.
+The manifest describes the files at inspection time.
 
 ---
 
-## Build Validation
+## Build Validation (design goals)
 
 Provisioning should validate several layers before mutation.
 
@@ -426,7 +423,7 @@ as separate concepts.
 
 ---
 
-## Version Roadmap
+## Version Roadmap (planned after v0.6.1)
 
 ```text
 v0.6.0
@@ -434,7 +431,7 @@ Provisioning Foundation
     |
     v
 v0.6.1
-Factory Image Inspection
+Factory Image Inspection & Validation
     |
     v
 v0.6.2

@@ -1,66 +1,17 @@
-# Android Environment v0.6.1 — Factory Image Inspection and Validation
+# Android Environment v0.6.1 — Factory Image Inspection & Validation
 
-## Overview
+## Quick start
 
-Android Environment v0.6.1 introduces Factory Image inspection and validation.
+Run from the repository root with Python 3.11+ on PATH as `python`. No SDK or device is needed. Both commands default to the fixture below.
 
-v0.6.0 focuses on the physical device:
-
-```text
-device mode
-Fastboot metadata
-provisioning preflight
+```bash
+make factory-image-inspect
+make factory-image-validate
 ```
 
-v0.6.1 focuses on the provisioning input:
+Pass `IMAGE_DIR=/path/to/images` to both commands and `PRODUCT=example_device` to validation for your own files. Choose the directory directly containing `android-info.txt` and `*.img`. Neither command extracts archives, searches subdirectories, executes vendor scripts or flashes a device.
 
-```text
-Factory Image
-partition images
-metadata
-hashes
-```
-
-The version remains read-only.
-
-No partition is flashed.
-
----
-
-## Goal
-
-Before a Factory Image can become a provisioning input, Android Environment should answer:
-
-```text
-Does the package exist?
-Does it contain metadata?
-What partition images exist?
-Are the images non-empty?
-What are their hashes?
-Does the package target the expected product?
-```
-
-The basic workflow is:
-
-```text
-Factory Image
-      |
-      v
-Inspect
-      |
-      v
-Manifest
-      |
-      v
-Validate
-      |
-      v
-Approved Provisioning Input
-```
-
-Approval does not yet mean the image is flashed.
-
----
+Validation uses the caller's expected product. It does not query [device preflight](./provisioning-fundation.md), verify a trusted digest or signature, or establish that a build is safe to flash.
 
 ## Factory Image Fixture
 
@@ -115,27 +66,21 @@ make factory-image-inspect \
   IMAGE_DIR=tests/fixtures/factory_image
 ```
 
-The inspector reports:
+The [inspector](../scripts/inspect_factory_image.py) skips blank lines, comments and lines without `=`, then splits each remaining line at the first `=`. Later values replace earlier ones for the same trimmed key. Partition names come from filenames without the final `.img`.
 
-```text
-metadata
-partition names
-partition filenames
-file sizes
-SHA-256
+Text output shows the first 12 hexadecimal characters of each digest. For full hashes and filenames, use JSON.
+
+```bash
+python -m scripts.inspect_factory_image tests/fixtures/factory_image --json
 ```
 
-Example:
+| JSON field | Value |
+| --- | --- |
+| `directory` | Resolved absolute input path |
+| `metadata` | Parsed key/value pairs |
+| `partitions` | Entries sorted by path, each containing `partition`, `file`, `size_bytes` and `sha256` |
 
-```text
-Partition Images:
-
-boot
-vendor_boot
-vbmeta
-```
-
----
+Inspection fails if the path is missing, is not a directory, lacks `android-info.txt` or contains no matching images. Empty images can still appear in the inventory.
 
 ## SHA-256
 
@@ -179,70 +124,21 @@ make factory-image-validate \
   PRODUCT=test_device
 ```
 
-Validation checks:
+The [validator](../scripts/validate_factory_image.py) builds a fresh inventory and checks these rules in order.
 
-```text
-android-info.txt exists
-partition images exist
-required images exist
-images are non-empty
-expected product matches
+1. The metadata key `require product` must exactly match `PRODUCT` (default `test_device`). A plain `product` key is insufficient.
+2. Both `boot` and `vbmeta` are required by default.
+3. Every discovered image must contain at least one byte, including optional partitions.
+
+Use module invocation from the repository root for a custom list. Supplying one or more `--require-partition` options replaces the defaults. This example makes `vbmeta` optional.
+
+```bash
+python -m scripts.validate_factory_image tests/fixtures/factory_image \
+  --expected-product test_device \
+  --require-partition boot --require-partition vendor_boot
 ```
 
----
-
-## Expected Product
-
-The expected product is provided by the caller.
-
-Example:
-
-```text
-Expected:
-test_device
-
-Factory Image:
-test_device
-```
-
-Result:
-
-```text
-PASS
-```
-
-But:
-
-```text
-Expected:
-other_device
-
-Factory Image:
-test_device
-```
-
-must fail.
-
-The validator never silently accepts an image for another product.
-
----
-
-## Required Partitions
-
-v0.6.1 uses a small teaching requirement:
-
-```text
-boot
-vbmeta
-```
-
-The actual required image set can differ between devices and builds.
-
-Therefore this version does not attempt to define a universal Android partition list.
-
-Its purpose is to establish the validation mechanism.
-
----
+The Python CLI returns 0 on success and 1 for a failed validation rule. For example, `--expected-product wrong` on the fixture reports `expected=wrong, actual=test_device`. Make can return a different nonzero status for a failed recipe.
 
 ## Inspection vs Validation
 
@@ -408,7 +304,7 @@ This keeps validation logic independent from download size and external infrastr
 
 ## Relationship with v0.6.0
 
-v0.6.0 describes the device:
+v0.6.0 reports the serial and mode. The remaining fields are queried only in Fastboot.
 
 ```text
 serial
