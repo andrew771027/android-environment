@@ -210,6 +210,7 @@ Edit `config/android.env` to change defaults other than `ANDROID_HOME`; these as
 | Run tests | [Testing](./docs/testing.md) |
 | Run CI smoke and understand cleanup | [CI and cleanup](./docs/ci-cleanup.md) |
 | Run a hosted emulator | [GitHub hosted emulator CI](./docs/hosted-emulator-ci.md) |
+| Troubleshoot Cuttlefish on Intel macOS / VMware Fusion | [Cuttlefish deployment field note](./docs/cuttlefish-vmware-troubleshooting.md) |
 | Understand the tools | [Android ecosystem](./docs/android_ecosystem.md) |
 | Understand virtualization | [Emulator, VM, and Docker](./docs/android_emulator_vm_docker.md) |
 
