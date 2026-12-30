@@ -152,6 +152,18 @@ make hosted-emulator-ci
 
 Use `make smoke` to test an existing emulator. If CI startup reports `An emulator already exists`, it exits 1 and skips stopping that emulator. Cleanup success does not erase the startup failure. See [CI and cleanup](./docs/ci-cleanup.md) for exit codes and PID files.
 
+## Cuttlefish on Ubuntu
+
+Follow the [Cuttlefish guides](docs/cuttlefish/README.md) for Intel Mac / Fusion setup, nested KVM and deployment. Run the separate Makefile as a regular Ubuntu x86_64 user with Python 3.11+, Make and GNU utilities. The installer uses sudo to configure APT, install matching packages and update groups. Log in again before checking the host.
+
+```bash
+make -f Makefile.cuttlefish cf-install
+# After a fresh login, return to the repository root.
+make -f Makefile.cuttlefish cf-check-host
+```
+
+Allow at least 20 GiB free on the workspace filesystem and /var/tmp. Export the build ID, both archive paths and their SHA-256 pins as shown in the guide. Run `cf-validate`, `cf-create` and `cf-start` in order with the same Makefile. Defaults request one instance with 2 CPUs, 4096 MiB RAM, automatic GPU selection and SDK 36. Startup requires an empty fleet. Inspect existing groups before retrying.
+
 ## Tests
 
 Use Python 3.11 or later and the pytest range declared in [pyproject.toml](./pyproject.toml).
@@ -163,7 +175,7 @@ python -m pip install 'pytest>=9.1.1,<10.0.0'
 make test-unit
 ```
 
-Pytest collects 151 unit cases and 2 integration cases. Unit cases use fake SDK commands and temporary host processes; they do not start an Android emulator. Process management cases need permission to inspect and signal their own test processes. Integration tests require the baseline AVD and an already booted emulator:
+The project configures pytest to import both same-named Cuttlefish test files. Pytest collects 187 unit cases and 3 integration cases. The Cuttlefish integration case skips unless `CF_RUN_INTEGRATION=1` and requires `CF_ADB_BIN` when enabled. Unit cases use fake SDK commands and temporary host processes; they do not start an Android emulator. Process management cases need permission to inspect and signal their own test processes. The two emulator tests require the baseline AVD and a booted emulator. If no emulator is running, use `make headless-start` first and `make headless-stop` after testing to stop the instance you started.
 
 ```bash
 make test-integration
@@ -210,7 +222,7 @@ Edit `config/android.env` to change defaults other than `ANDROID_HOME`; these as
 | Run tests | [Testing](./docs/testing.md) |
 | Run CI smoke and understand cleanup | [CI and cleanup](./docs/ci-cleanup.md) |
 | Run a hosted emulator | [GitHub hosted emulator CI](./docs/hosted-emulator-ci.md) |
-| Troubleshoot Cuttlefish on Intel macOS / VMware Fusion | [Cuttlefish deployment field note](./docs/cuttlefish-vmware-troubleshooting.md) |
+| Troubleshoot Cuttlefish on Intel macOS / VMware Fusion | [Cuttlefish deployment field note](./docs/cuttlefish/cuttlefish-vmware-troubleshooting.md) |
 | Understand the tools | [Android ecosystem](./docs/android_ecosystem.md) |
 | Understand virtualization | [Emulator, VM, and Docker](./docs/android_emulator_vm_docker.md) |
 

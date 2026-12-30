@@ -1,6 +1,6 @@
 # Android Environment roadmap
 
-目前文件與 `pyproject.toml` 的目標版本為 **v0.5.4**。已實作表示原始碼存在；實測範圍與限制請見 [testing](./docs/testing.md)。
+目前文件與 `pyproject.toml` 的目標版本為 **cf-0.3**。已實作表示原始碼存在；實測範圍與限制請見 [testing](./docs/testing.md)。
 
 | 版本 | 範圍 | 狀態 |
 | --- | --- | --- |
@@ -18,7 +18,11 @@
 | v0.5.1 | Host USB diagnostics helpers 與 Make 入口 | Linux 入口已實作，macOS 入口只檢查工具 |
 | v0.5.2 | ADB 連線狀態與復原、AVD 建立診斷 | 已實作 |
 | v0.5.3 | ADB 裝置清單與多裝置選擇 | 已實作 |
-| **v0.5.4** | **ADB 與 Fastboot 模式切換流程** | **目前目標，151 個單元案例、2 個 emulator 整合案例** |
+| v0.5.4 | ADB 與 Fastboot 模式切換流程 | 已實作，實機往返待驗證 |
+| v0.5.5 | [Device capability detection](docs/device-capabilities.md) | 已實作，Cuttlefish 身分辨識待整合 |
+| cf-0.1 | [Host Virtualization](docs/cuttlefish/cf-0.1-host-virtualization.md) | Intel Mac／Fusion 建立 Ubuntu x86_64 VM，手動檢查資源 |
+| cf-0.2 | [Nested Virtualization](docs/cuttlefish/cf-0.2-nested-virtualization.md) | 歷史環境通過 KVM API 12 與 VM 建立檢查 |
+| **cf-0.3** | [Cuttlefish Deployment](docs/cuttlefish/cf-0.3-deployment.md) | 目前目標，套件安裝、主機檢查、映像驗證與解壓、單一 CVD 啟動及 ADB 就緒檢查。新腳本尚待 Ubuntu 實測 |
 | v1.0 | 可重現 Mac／Linux workstation、emulator／physical Pixel、health check、CI verification | 長期目標 |
 
 ## v0.5.4 範圍

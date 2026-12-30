@@ -1,8 +1,8 @@
 # Android Environment — cf-0.3 Cuttlefish Deployment
 
-Base: main v0.5.5 capability milestone (main's pyproject.toml still declares 0.5.4).
-Roadmap: [#42](https://github.com/andrew771027/android-environment/issues/42)
-Host Virtualization and Nested Virtualization (cf-0.1 and cf-0.2) are prerequisites.
+Prerequisites: [cf-0.1 Host Virtualization](cf-0.1-host-virtualization.md) and
+[cf-0.2 Nested Virtualization](cf-0.2-nested-virtualization.md).
+See the [project roadmap](../../roadmap.md) and [verification results](../testing.md).
 
 ## 1. Scope and architecture
 
@@ -24,29 +24,22 @@ third-party Python dependencies for deployment; Python 3.11+, GNU tar/mv/timeout
 Linux x86_64. Run the pytest suite with `make -f Makefile.cuttlefish cf-test-unit`.
 Unit tests do not install packages or touch a real device.
 
-## 2. Integrate into your existing repository
+## 2. Prepare the checkout
 
-On your Mac, from the repository root:
+Run the following deployment steps from the repository root as a regular
+Ubuntu user. Use [Makefile.cuttlefish](../../Makefile.cuttlefish) explicitly.
+Keep downloads, local pins, extracted files and logs outside Git.
+
 ```bash
-git switch main
-git pull --ff-only
-git switch -c feat/cf-0.3-deployment
-unzip /path/to/android-environment-cf-0.3.zip -d .
-git status --short
+python3 --version
+make -n -f Makefile.cuttlefish cf-install cf-check-host cf-validate cf-create cf-start
 ```
-The ZIP is additive, with paths relative to the repo root. It contains
-Makefile.cuttlefish, not a replacement Makefile. Run via
-`make -f Makefile.cuttlefish cf-test-unit`.
-Optionally append `include Makefile.cuttlefish` to the existing Makefile
-(after reviewing its current syntax; main has a stray space after the
-bootloader-cycle continuation). Do not replace android.env, the existing
-Makefile, or existing test scripts. Do not add AOSP images, extracted
-directories, local checksum settings or runtime artifacts to Git.
 
-Sync the branch to your Ubuntu VM by your usual Git workflow. All deployment
-commands below execute in Ubuntu, as a regular user.
-Boot tests use a stand-in when `timeout` is unavailable. Only the three
-staging tests require Linux.
+This preview prints commands without installing or launching anything.
+[Configuration defaults](../../config/cuttlefish.env) use
+`CF_CVD_BIN=/usr/bin/cvd`, `CF_CVD_PACKAGE_VERSION=1.60.2` and
+`CF_MIN_FREE_GIB=20`. Export overrides in the same shell as the Make commands.
+Use absolute paths and keep the same workspace and build pins through startup.
 
 ## 3. Host Package
 
@@ -96,7 +89,7 @@ Download:
 - cvd-host_package.tar.gz
 - aosp_cf_x86_64_phone-img-BUILD_ID.zip (use actual name)
 
-Keep originals together in a build-specific download directory. From Mac:
+Calculate the hashes below before copying. Keep originals together in a build-specific download directory. From Mac:
 ```bash
 ssh USER@UBUNTU_IP 'mkdir -p ~/home-lab/cuttlefish/downloads/BUILD_ID'
 scp ~/Downloads/cvd-host_package.tar.gz ~/Downloads/ACTUAL_IMAGE.zip \
@@ -104,7 +97,7 @@ scp ~/Downloads/cvd-host_package.tar.gz ~/Downloads/ACTUAL_IMAGE.zip \
 ```
 Replace USER, UBUNTU_IP, BUILD_ID and ACTUAL_IMAGE.zip.
 
-Before copying, calculate SHA-256 on Mac:
+For the transfer baseline, calculate SHA-256 on Mac:
 ```bash
 shasum -a 256 ~/Downloads/cvd-host_package.tar.gz ~/Downloads/ACTUAL_IMAGE.zip
 ```
@@ -136,10 +129,10 @@ make -f Makefile.cuttlefish cf-validate
 make -f Makefile.cuttlefish cf-create
 ```
 Validate: SHA-256 pins, target filename/build ID, TAR listing, ZIP CRC, required
-boot/super/userdata images, individual image digests, host executable entries.
-Create: stage the two trusted archives in a fresh temporary directory, verify
+boot/super/userdata images, individual image digests, host entries for bin/assemble_cvd, bin/run_cvd and bin/adb.
+Create: repeat validation as a non-root user after the storage check, then stage the two trusted archives in a fresh temporary directory, verify
 extracted hashes and executable tools, then publish without overwriting an
-existing build directory. The deployment marker .cf-deployment.json is a
+existing build directory at `$CF_WORKSPACE/instances/$CF_BUILD_ID`. Only cf-start invokes cvd create. The deployment marker .cf-deployment.json is a
 local manifest (not a signature). It records the selected build ID and hashes.
 This checks image bytes, not liblp geometry or runtime compatibility. Sparse
 conversion and Android boot are separate gates. Never feed untrusted archives
@@ -154,7 +147,7 @@ workspace if necessary. cf-0.4 will own lifecycle/idempotent reuse.
 
 ## 5. Boot
 
-The old launch_cvd help probe returned empty XML in your environment.
+The lab recorded empty XML from the launch_cvd help probe.
 The provider uses the system cvd entry point, explicit host/product paths,
 ANDROID_HOST_OUT, ANDROID_PRODUCT_OUT and normal login HOME, reflecting the
 historical 1.60.2 workaround. It does not require bin/cvd or a successful
@@ -178,7 +171,7 @@ The provider serializes starts in one workspace; do not concurrently run
 manual cvd operations or start from a second workspace. CLI timeouts do not
 guarantee daemon termination; inspect fleet and logs. To clean up, inspect
 `cvd fleet` and use the installed version's group-scoped commands against
-only your owned instance; cf-0.4 implements managed stop/remove/reset.
+only your owned instance. Managed cleanup is planned.
 
 Expected readiness, not a promise of actual results:
 ```text
@@ -186,13 +179,20 @@ READY serial=127.0.0.1:6520 sdk=36
 Cuttlefish deployment ready. Evidence: .../artifacts/boot-...
 ```
 The port is derived from fleet; it need not be 6520. If the downloaded
-build SDK differs, deployment validation fails. Use an intentionally
+build SDK differs, the boot check fails after launch. Use an intentionally
 selected SDK override only for an exploratory run; do not mix baselines.
+
+The launcher sets `--enable_sandbox=true`. A failed ADB connect is tolerated
+until the readiness probe runs. It polls for `device` and `sys.boot_completed=1`,
+then checks the SDK and `pm path android` once. A mismatched SDK or missing
+`package:` prefix fails immediately. Check stderr as well as boot.log.
+Startup writes fingerprint and ABI files. The integration test also checks
+that both values are nonempty.
 
 ## 6. Tests
 
 Install the project development dependencies, including pytest, before running
-`tests/unit/test_cuttlefish_lib.py` and `tests/integration/test_cuttlefish_integration.py`.
+`tests/unit/test_cuttlefish_deployment.py` and `tests/integration/test_cuttlefish_deployment.py`.
 
 ```bash
 make -f Makefile.cuttlefish cf-test-unit
@@ -211,7 +211,7 @@ properties. The current implementation targets the observed JSON shape
 integration test is skipped when CF_RUN_INTEGRATION is unset, so ordinary
 pytest collection does not contact a lab.
 
-BDD / acceptance:
+Acceptance criteria (some require a real host, see [test limits](../testing.md))
 - Given matching build-scoped archives and expected hashes, when validate then pass.
 - Given corrupted or wrong-build input, when validate then fail before publishing.
 - Given original extraction, when stage then record archive and image hashes.
@@ -224,7 +224,7 @@ BDD / acceptance:
 
 ## 7. Troubleshooting and evidence
 
-Read existing docs/cuttlefish-vmware-troubleshooting.md. Specific gates:
+See the [VMware troubleshooting note](cuttlefish-vmware-troubleshooting.md).
 - KVM ioctl fails: inspect Fusion nested virtualization, /dev/kvm and groups.
 - Empty XML: check installed package and host paths, not arbitrary replacement.
 - super.img geometry errors: CRC and SHA checks, disk free and extraction.
