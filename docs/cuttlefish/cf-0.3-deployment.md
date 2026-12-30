@@ -21,7 +21,7 @@ Layer responsibilities:
 
 Use Bash scripts and Python helpers for structured archive/JSON processing. No
 third-party Python dependencies for deployment; Python 3.11+, GNU tar/mv/timeout,
-Linux x86_64. Tests use unittest (also discoverable by existing pytest).
+Linux x86_64. Run the pytest suite with `make -f Makefile.cuttlefish cf-test-unit`.
 Unit tests do not install packages or touch a real device.
 
 ## 2. Integrate into your existing repository
@@ -45,8 +45,8 @@ directories, local checksum settings or runtime artifacts to Git.
 
 Sync the branch to your Ubuntu VM by your usual Git workflow. All deployment
 commands below execute in Ubuntu, as a regular user.
-On macOS the GNU timeout-dependent tests are skipped if timeout is not
-installed; Linux-specific archive tests are skipped on macOS.
+Boot tests use a stand-in when `timeout` is unavailable. Only the three
+staging tests require Linux.
 
 ## 3. Host Package
 
@@ -190,6 +190,9 @@ build SDK differs, deployment validation fails. Use an intentionally
 selected SDK override only for an exploratory run; do not mix baselines.
 
 ## 6. Tests
+
+Install the project development dependencies, including pytest, before running
+`tests/unit/test_cuttlefish_lib.py` and `tests/integration/test_cuttlefish_integration.py`.
 
 ```bash
 make -f Makefile.cuttlefish cf-test-unit
