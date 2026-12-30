@@ -1,7 +1,7 @@
 # Run independently: make -f Makefile.cuttlefish cf-check-host
 
 .PHONY: \
-    cf-install \ 
+    cf-install \
     cf-check-host \
     cf-validate \
     cf-create \
@@ -9,7 +9,7 @@
     cf-test-unit \
     cf-test-integration
 
-PYTHON ?= python3
+PYTHON ?= $(if $(wildcard .venv/bin/python),.venv/bin/python,python3)
 
 cf-install:
 	bash scripts/providers/cuttlefish/install.sh --apply
@@ -27,7 +27,7 @@ cf-start:
 	bash scripts/providers/cuttlefish/start.sh
 
 cf-test-unit:
-	$(PYTHON) -m unittest discover -s tests/unit -p 'test_cuttlefish_*.py' -v
+	"$(PYTHON)" -m pytest -q -m "not integration" tests/unit/
 
 cf-test-integration:
-	$(PYTHON) -m pytest -q tests/integration/test_cuttlefish_deployment.py
+	"$(PYTHON)" -m pytest -q -m integration tests/integration/

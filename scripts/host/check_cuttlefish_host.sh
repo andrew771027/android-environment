@@ -8,12 +8,12 @@ cf_host_check
 
 cf_storage_check
 
-for group in kvm cvdnetwork render; done
+for group in kvm cvdnetwork render; do
 
     if ! id -nG | tr ' ' '\n' | grep -Fx "$group" >/dev/null; then
 
         cf_die "Missing active $group membership; install packages and re-login"
-    
+
     fi
 
 done

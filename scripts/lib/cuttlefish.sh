@@ -5,22 +5,47 @@ CF_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 
 source "$CF_ROOT/config/cuttlefish.env"
 
-cf_die() {
-    printf '[ERROR] %s\n' "$*" >&2; exit 1;
+# -----------------------------------------
+# Report a deployment error
+# -----------------------------------------
+
+cf_die(){
+
+    printf '[ERROR] %s\n' "$*" >&2
+
+    exit 1
+
 }
 
+# -----------------------------------------
+# Resolve the build directory
+# -----------------------------------------
+
 cf_require_build(){
+
     [[ "$CF_BUILD_ID" =~ ^[0-9]+$ ]] || cf_die "Set numeric CF_BUILD_ID"
 
     CF_HOME="$CF_WORKSPACE/instances/$CF_BUILD_ID"
+
 }
+
+# -----------------------------------------
+# Check for a positive integer
+# -----------------------------------------
 
 cf_positive_int(){
-    [[ "$1" =~ ^[1-9][0-9]*$ ]];
+
+    [[ "$1" =~ ^[1-9][0-9]*$ ]]
+
 }
 
+# -----------------------------------------
+# Check Linux architecture and KVM access
+# -----------------------------------------
+
 cf_host_check(){
-    [[ "$(uname -s)" == Linux && "($uname -m)" == x86_64 ]] || cf_die "Linux x86_64 guest required" 
+
+    [[ "$(uname -s)" == Linux && "$(uname -m)" == x86_64 ]] || cf_die "Linux x86_64 guest required"
 
     python3 - <<'PY'
 import os, fcntl
@@ -37,8 +62,13 @@ PY
 
 }
 
+# -----------------------------------------
+# Check workspace and temporary storage
+# -----------------------------------------
+
 cf_storage_check(){
-    cf_positive_int "$CF_MIN_FREE_GIB"  || cf_die "Invalid CF_MIN_FREE_GIB"
+
+    cf_positive_int "$CF_MIN_FREE_GIB" || cf_die "Invalid CF_MIN_FREE_GIB"
 
     python3 - "$CF_WORKSPACE" "$CF_MIN_FREE_GIB" <<'PY'
 import pathlib, shutil, sys
@@ -54,8 +84,14 @@ PY
 
 }
 
+# -----------------------------------------
+# Read the CVD fleet without holding the start lock
+# -----------------------------------------
+
 cf_fleet(){
+
     timeout 30s "$CF_CVD_BIN" fleet 9>&-
+
 }
 
 export CF_BUILD_ID CF_WORKSPACE CF_HOST_TAR CF_IMAGE_ZIP CF_HOST_SHA256 CF_IMAGE_SHA256
