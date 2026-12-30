@@ -1,0 +1,33 @@
+# Run independently: make -f Makefile.cuttlefish cf-check-host
+
+.PHONY: \
+    cf-install \ 
+    cf-check-host \
+    cf-validate \
+    cf-create \
+    cf-start \
+    cf-test-unit \
+    cf-test-integration
+
+PYTHON ?= python3
+
+cf-install:
+	bash scripts/providers/cuttlefish/install.sh --apply
+
+cf-check-host:
+	bash scripts/host/check_cuttlefish_host.sh
+
+cf-validate:
+	bash scripts/providers/cuttlefish/validate_images.sh
+
+cf-create:
+	bash scripts/providers/cuttlefish/create.sh
+
+cf-start:
+	bash scripts/providers/cuttlefish/start.sh
+
+cf-test-unit:
+	$(PYTHON) -m unittest discover -s tests/unit -p 'test_cuttlefish_*.py' -v
+
+cf-test-integration:
+	$(PYTHON) -m pytest -q tests/integration/test_cuttlefish_deployment.py
