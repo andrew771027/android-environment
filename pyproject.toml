@@ -1,6 +1,6 @@
 [project]
 name = "android-environment"
-version = "cf-0.3"
+version = "v0.3+cf"
 description = ""
 authors = [
     {name = "Andrew Wang",email = "andew771027@gmail.com"}
