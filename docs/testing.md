@@ -1,6 +1,6 @@
-# 測試指南 — v0.5.4
+# 測試指南 — cf-0.3
 
-目前 pytest 收集 151 個單元與 2 個整合案例。單元測試使用 fake SDK commands、Bash helpers 和暫存 host processes，不需要真實 SDK，也不會啟動 Android emulator。程序案例需要 `ps` 與對測試程序送訊號的權限。整合案例需要 SDK、baseline AVD 與完成開機的 emulator。
+使用 importlib 模式可收集 187 個單元與 3 個整合案例。單元測試使用模擬指令、暫存程序與合成映像，不啟動 Android。程序測試需要使用 ps 與傳送訊號的權限。兩個 emulator 案例需要 SDK、baseline AVD 與已開機的 emulator。另一個案例需明確啟用並連接已開機的 Cuttlefish。
 
 ## 準備環境
 
@@ -16,11 +16,20 @@ python -m pip install 'pytest>=9.1.1,<10.0.0'
 
 ## 執行指令
 
+[pytest.ini](../pytest.ini) 已設定 `--import-mode=importlib`，可同時收集單元與整合目錄中的 `test_cuttlefish_deployment.py`，不必另設環境變數。
+
+```bash
+python -m pytest --collect-only -q tests
+```
+
 | 範圍 | 指令 | 案例數 | 需求 |
 | --- | --- | --- | --- |
-| 單元 | `make test-unit` | 151 | Python、pytest、Bash；不需啟動 emulator |
-| 單元詳細輸出 | `python -m pytest -v -m "not integration" tests` | 151 | 同上 |
-| 整合 | `make test-integration` | 2 | SDK、baseline AVD、online emulator |
+| 單元 | `make test-unit` | 187 | Python、pytest、Bash；不需啟動 emulator |
+| 單元詳細輸出 | `python -m pytest -v -m "not integration" tests` | 187 | 同上 |
+| 整合 | `make test-integration` | 3 | 兩項 emulator 檢查與一項選用的 Cuttlefish 檢查 |
+| Device capabilities | `python -m pytest -v tests/test_capabilities.py` | 11 | 模擬裝置 |
+| Cuttlefish 單元 | `make -f Makefile.cuttlefish cf-test-unit` | 25 | 其中 3 項需要 Linux |
+| Cuttlefish 整合 | `make -f Makefile.cuttlefish cf-test-integration` | 1 | 預設跳過 |
 | Build Tools helpers | `python -m pytest -v tests/test_build_tools.py` | 6 | 使用暫存檔，不需真實 Build Tools |
 | Smoke helpers / runner | `python -m pytest -v tests/test_smoke.py` | 19 | Fake ADB，不啟動 emulator |
 | Process helpers | `python -m pytest -v tests/test_process.py` | 13 | 可檢查及終止測試程序 |
@@ -31,7 +40,7 @@ python -m pip install 'pytest>=9.1.1,<10.0.0'
 | ADB connection helpers | `python -m pytest -v tests/test_adb_connection.py` | 13 | Fake ADB；不需連接裝置 |
 | Multi-device inventory / selection | `python -m pytest -v tests/test_multi_device.py` | 12 | Fake ADB，不需連接裝置 |
 | ADB ↔ Fastboot lifecycle | `python -m pytest -v tests/test_bootloader.py` | 11 | Fake ADB／Fastboot 與暫存狀態檔 |
-| 全部 | `python -m pytest -v tests` | 153 | 整合案例所需環境 |
+| 全部 | `python -m pytest -v tests` | 190 | 整合案例所需環境 |
 
 `integration` marker 只分類測試，不會依主機環境自動跳過。單元與整合測試可分開執行。
 
@@ -60,7 +69,13 @@ Headless status 的 ADB 失敗案例執行真正的 entry point，確認退出�
 
 Bootloader 測試以同一 serial 與暫存狀態檔模擬兩種模式。成功案例的狀態立即切換，超時案例在等待期間維持原狀。pytest 未涵蓋實機重啟延遲、ADB／Fastboot serial 不同、工具命令卡住或 `wait_for_android_boot` helper。
 
-## 整合案例
+## Cuttlefish 測試範圍
+
+[單元案例](../tests/unit/test_cuttlefish_deployment.py) 檢查封存檔與雜湊、重複建立、映像異動、fleet 群組與連接埠，以及模擬 ADB 的開機、逾時、SDK 和 Package Manager。這些案例沒有執行完整安裝或啟動流程。
+
+[整合案例](../tests/integration/test_cuttlefish_deployment.py) 需依[部署指南](cuttlefish/cf-0.3-deployment.md#6-tests) 設定 `CF_RUN_INTEGRATION=1` 和 `CF_ADB_BIN`。它從唯一的群組與執行個體取得 ADB serial，以 30 秒期限檢查開機、SDK 和套件管理員，再確認 fingerprint 與 ABI 非空。它不建立裝置或執行 adb connect。
+
+## Emulator 整合案例
 
 [test_emulator_integration.py](../tests/test_emulator_integration.py) 檢查：
 
@@ -78,6 +93,24 @@ make test-integration
 若已有 ready emulator，直接執行整合測試即可；headless start 會拒絕重複啟動。桌面模式可用 `make emulator-start`。
 
 AVD listing 與 boot 案例彼此獨立，不能證明正在執行的是設定中的 AVD，也不檢查 headless flags、固定 serial、acceleration 或 shutdown。
+
+## cf-0.3 整合測試重驗（2026-12-30）
+
+macOS Intel 上更新 pytest.ini 後，直接收集 190 項。執行 `make headless-start` 後，確認 `cookbook_pixel_api_36` 在 `emulator-5554` 就緒。`make test-integration` 結果為 2 通過、1 跳過、187 未選取。兩項 emulator 檢查均通過，未啟用 Ubuntu Cuttlefish 整合案例。測試後已確認 ADB 清單為空。
+
+## cf-0.3 文件同步初驗（2026-12-30）
+
+macOS Intel，來源版本 f6c6e7d、測試版本 f97c232。初驗時手動指定 importlib 模式，以避開同名檔案的收集衝突。
+
+| 指令 | 結果 |
+| --- | --- |
+| `python -m pytest --collect-only -q tests` | 收集 190 項 |
+| `make test-unit`（允許本機程序存取） | 184 通過、3 項 Linux staging 跳過、3 項整合未選取 |
+| `make test-integration`（允許本機 ADB 存取） | AVD 清單通過，無 online emulator 導致開機檢查失敗，Cuttlefish 跳過，187 項未選取 |
+| `make -f Makefile.cuttlefish cf-test-unit`（沙箱內） | 兩次各 21 通過、3 跳過、1 失敗。首次 Package Manager 案例收到 BOOT_TIMEOUT，第二次 test_ready 失敗，原因待確認 |
+| `make -f Makefile.cuttlefish cf-test-integration` | 未啟用，1 項跳過 |
+
+部署目標僅以 Make dry run 核對入口。本次未啟動 emulator，未在 Fusion／Ubuntu 驗證 KVM、APT、真實 AOSP 映像、CVD 啟動或 ADB 就緒。歷史環境見 [VMware 排查紀錄](cuttlefish/cuttlefish-vmware-troubleshooting.md)。
 
 ## v0.5.4 文件同步驗證（2026-12-11）
 

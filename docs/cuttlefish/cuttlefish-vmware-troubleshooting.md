@@ -2,7 +2,7 @@
 
 Home Lab v0.3 · 2026-12-23
 
-This is a field note from deploying Google Cuttlefish inside an Ubuntu VM on an Intel Mac. It records failures, diagnostic commands, evidence, and recovery steps rather than a guaranteed installation recipe. It complements the existing [macOS setup](./macos.md), [Linux/KVM checks](./linux-kvm.md), and [hosted emulator CI](./hosted-emulator-ci.md) notes.
+This is a field note from deploying Google Cuttlefish inside an Ubuntu VM on an Intel Mac. It records failures, diagnostic commands, evidence, and recovery steps rather than a guaranteed installation recipe. It complements the existing [macOS setup](../macos.md), [Linux/KVM checks](../linux-kvm.md), and [hosted emulator CI](../hosted-emulator-ci.md) notes.
 
 Cuttlefish is an additional Android device provider, not a replacement for the SDK Emulator. The goal is eventually to exercise Android Cookbook and Device Test Runner against both providers, including experiments with Fastboot where supported.
 
@@ -241,7 +241,7 @@ PY
 
 Observed: API version 12; KVM_CREATE_VM passed. If it fails, check Fusion's nested virtualization configuration for the powered-off Intel VM, and Linux device permissions. A passing ioctl does not guarantee that every crosvm, device, graphics or sandbox operation will succeed.
 
-The existing repository's `make kvm-check` additionally depends on SDK Emulator. For a Cuttlefish-only host, the ioctl probe is independent of the Android SDK. See [Linux/KVM](./linux-kvm.md).
+The existing repository's `make kvm-check` additionally depends on SDK Emulator. For a Cuttlefish-only host, the ioctl probe is independent of the Android SDK. See [Linux/KVM](../linux-kvm.md).
 
 ## 6. Boot failure: follow launcher logs and kernel audit events
 
@@ -320,7 +320,7 @@ New instance conflicts with existing instance: cvd_3/3 with id 3
 
 The later fleet listed only cvd_1 in Starting. The exact cleanup commands were not recorded, and these notes do not treat create failure as proof of cleanup.
 
-**Lesson:** distinguish process termination, resource cleanup and database registration. Retrying an uncleaned instance can cause an unrelated collision. This is analogous to [owned CI cleanup](./ci-cleanup.md).
+**Lesson:** distinguish process termination, resource cleanup and database registration. Retrying an uncleaned instance can cause an unrelated collision. This is analogous to [owned CI cleanup](../ci-cleanup.md).
 
 ## 8. Launch, ADB and readiness
 
@@ -395,18 +395,18 @@ Recommended future Android Environment coverage (not implemented by this note):
 | CVD transport uses IP:port | Identify provider from CVD inventory, not serial prefix |
 | Multiple providers ready | Require deterministic device selection |
 
-The current [multi-device](./multi-device.md) and [capability](./device-capabilities.md) helpers distinguish emulator-prefixed serials from other transports. A Cuttlefish TCP serial would be treated as physical by current code. Do not assume an IP:port transport is always Cuttlefish either; a real Android device can also use TCP. Provider identity, transport state and workload capabilities are separate concerns.
+The current [multi-device](../multi-device.md) and [capability](../device-capabilities.md) helpers distinguish emulator-prefixed serials from other transports. A Cuttlefish TCP serial would be treated as physical by current code. Do not assume an IP:port transport is always Cuttlefish either; a real Android device can also use TCP. Provider identity, transport state and workload capabilities are separate concerns.
 
 Keep Cuttlefish-specific provisioning and lifecycle separate from AVD commands, and reuse serial-based ADB readiness/smoke helpers where possible. A future self-hosted CI job can exercise the actual KVM-backed lifecycle; fake-command tests cannot establish nested KVM or AppArmor behavior.
 
 ## Related documentation
 
-- [Android Emulator vs VM vs Docker](./android_emulator_vm_docker.md)
-- [macOS setup](./macos.md)
-- [Linux and KVM](./linux-kvm.md)
-- [Hosted emulator CI](./hosted-emulator-ci.md)
-- [ADB connection recovery](./adb-connection.md)
-- [Runtime validation](./validation.md)
-- [Fastboot lifecycle](./adb-fastboot-lifecycle.md)
+- [Android Emulator vs VM vs Docker](../android_emulator_vm_docker.md)
+- [macOS setup](../macos.md)
+- [Linux and KVM](../linux-kvm.md)
+- [Hosted emulator CI](../hosted-emulator-ci.md)
+- [ADB connection recovery](../adb-connection.md)
+- [Runtime validation](../validation.md)
+- [Fastboot lifecycle](../adb-fastboot-lifecycle.md)
 - [AOSP Cuttlefish get started](https://source.android.com/docs/devices/cuttlefish/get-started)
 - [Ubuntu AppArmor documentation](https://documentation.ubuntu.com/security/security-features/privilege-restriction/apparmor/)
