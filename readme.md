@@ -165,7 +165,7 @@ Allow at least 20 GiB free on both the workspace filesystem and `/var/tmp`. Use 
 export CF_BUILD_ID=17174557
 export CF_WORKSPACE="$HOME/home-lab/cuttlefish"
 export CF_HOST_TAR="$CF_WORKSPACE/downloads/$CF_BUILD_ID/cvd-host_package.tar.gz"
-export CF_IMAGE_ZIP="$CF_WORKSPACE/downloads/$CF_BUILD_ID/aosp_cf_x86_64_phone-img-$CF_BUILD_ID.zip"
+export CF_IMAGE_ZIP="$CF_WORKSPACE/downloads/$CF_BUILD_ID/aosp_cf_x86_64_only_phone-img-$CF_BUILD_ID.zip"
 export CF_HOST_SHA256=REPLACE_WITH_64_HEX_DIGITS
 export CF_IMAGE_SHA256=REPLACE_WITH_64_HEX_DIGITS
 ```
