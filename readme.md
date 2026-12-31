@@ -1,10 +1,18 @@
 # Android Environment
 
-Set up an Android SDK and emulator for Android Cookbook from the command line. Android Studio is optional.
+Choose a provider for Android Cookbook and run its commands from the repository root. Android Studio is optional.
 
-See the [roadmap](./roadmap.md) for version history and planned work.
+| Provider | Environment | Makefile |
+| --- | --- | --- |
+| [Emulator](#emulator) | Desktop or headless Android Virtual Device | [Makefile](./Makefile) |
+| [Cuttlefish](#cuttlefish) | Ubuntu x86_64 with KVM | [Makefile.cuttlefish](./Makefile.cuttlefish) |
+| [Physical device](#physical-device) | USB-connected Android device | [Makefile](./Makefile) |
 
-## SDK target
+See [Shared ADB commands](#shared-adb-commands), [Tests](#tests) and the [roadmap](./roadmap.md).
+
+## Emulator
+
+### SDK target
 
 | Component | Baseline |
 | --- | --- |
@@ -18,7 +26,7 @@ See the [roadmap](./roadmap.md) for version history and planned work.
 
 Package IDs and API level are specified, but SDK package revisions are not locked. See [setup](./docs/setup.md) for the exact image packages and download instructions.
 
-## Get started
+### Get started
 
 Install the prerequisites and Command-Line Tools using the [macOS guide](./docs/macos.md) or [Linux guide](./docs/linux.md). Run the following from the repository root:
 
@@ -68,37 +76,7 @@ adb shell getprop ro.build.version.sdk
 
 The SDK property should report `36`. Use `adb -s SERIAL` when more than one device is connected.
 
-## Connect a physical device
-
-Install SDK Platform Tools and put `adb` and `fastboot` on `PATH`. Enable USB debugging, connect the phone, unlock it, and accept the RSA debugging prompt. Leave `DEVICE_SERIAL` unset to select the only authorized physical device automatically.
-
-```bash
-make physical-device-check SERIAL=
-make physical-device-facts SERIAL=
-```
-
-With multiple authorized devices, select one explicitly:
-
-```bash
-make physical-device-check SERIAL=ABC123
-make physical-device-facts SERIAL=ABC123
-```
-
-After manually entering a supported Fastboot mode, use `make fastboot-check SERIAL=ABC123`. This only checks visibility; it does not reboot, unlock, or flash the device. See [physical devices](./docs/physical-device.md) and [Fastboot](./docs/fastboot.md).
-
-Check a specific ADB transport with `make adb-connection SERIAL=ABC123` and try `make adb-recover SERIAL=ABC123` if it is offline. Recovery may restart the shared ADB server. See [ADB connection and recovery](./docs/adb-connection.md).
-
-If the device is missing from the ADB list, run `make usb-diagnostics` on Linux to check host USB visibility, group membership, and udev rule filenames. On macOS, the target checks whether `system_profiler` is available. See [USB diagnostics](./docs/usb-diagnostics.md) for the manual macOS listing command.
-
-## Switch between Android and Fastboot
-
-With a supported physical device authorized in ADB, run `make bootloader-cycle SERIAL=ABC123` to enter bootloader Fastboot and return to ADB. Use the same serial in both modes. The default waits are 30 seconds for Fastboot and 60 seconds for ADB. Returning successfully confirms ADB transport readiness. See [ADB ↔ Fastboot lifecycle](./docs/adb-fastboot-lifecycle.md).
-
-## Select an ADB target
-
-Run `make device-inventory` to list ADB serials, types, and states. Use `make device-select SERIAL=ABC123` to confirm a specific target, or `env -u DEVICE_SERIAL make device-select SERIAL=` to select the only ready target. Pass the serial to subsequent commands, for example `adb -s ABC123 shell`. If selection exits 141, use the serial from the inventory directly. [Multi-device selection](./docs/multi-device.md)
-
-## Commands
+### Emulator commands
 
 | Command | Action |
 | --- | --- |
@@ -123,23 +101,6 @@ Run `make device-inventory` to list ADB serials, types, and states. Use `make de
 | `make headless-smoke` | Run headless start, then smoke; leaves the emulator running |
 | `make hosted-ci-check` | Hosted preflight entry point; currently has known implementation defects; see the hosted CI guide |
 | `make hosted-emulator-ci` | Start, run smoke, and clean up this run’s emulator; refuses existing emulators |
-| `make physical-device-check SERIAL=ABC123` | Check the selected ADB transport is authorized |
-| `make physical-device-facts SERIAL=ABC123` | Print identity, Android version, SDK, and build fingerprint |
-| `make fastboot-check SERIAL=` or `make fastboot-check SERIAL=ABC123` | List Fastboot serials or require a selected serial |
-| `make bootloader-enter SERIAL=ABC123` | Reboot from ADB into the bootloader and wait for the serial in Fastboot |
-| `make bootloader-exit SERIAL=ABC123` | Reboot from Fastboot and wait for the serial in ADB state `device` |
-| `make bootloader-cycle SERIAL=ABC123` | Run both transitions in sequence for the same serial |
-| `make usb-diagnostics` | List USB devices and report group and rule checks on Linux, or check for `system_profiler` on macOS |
-| `make` | Run the default target, `adb-connection`, for `emulator-5554` unless `SERIAL` is set |
-| `make device-inventory` | List local ADB serials, types, and states |
-| `make device-select SERIAL=ABC123` | Check that the requested serial is ready and print its details |
-| `make adb-connection SERIAL=ABC123` | Report the ADB state for a serial |
-| `make adb-recover SERIAL=ABC123` | Attempt transport recovery for a serial |
-| `make adb-server-restart` | Restart the shared ADB server |
-| `make devices` | Run `adb devices` |
-| `make shell` | Run `adb shell` |
-| `make test-unit` | Run tests that do not require a real SDK or emulator |
-| `make test-integration` | Check baseline AVD listing and boot completion of an online emulator |
 | `make clean` | Delete the configured AVD; does not stop it first |
 
 Desktop lifecycle commands select the first online emulator without checking its AVD name. Use them with one emulator at a time. `emulator-reset` removes installed apps and user settings; `clean` deletes the AVD.
@@ -152,7 +113,39 @@ make hosted-emulator-ci
 
 Use `make smoke` to test an existing emulator. If CI startup reports `An emulator already exists`, it exits 1 and skips stopping that emulator. Cleanup success does not erase the startup failure. See [CI and cleanup](./docs/ci-cleanup.md) for exit codes and PID files.
 
-## Cuttlefish on Ubuntu
+### Emulator configuration
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `ANDROID_HOME` | `$HOME/Android/Sdk` | SDK root; preserves the caller's value |
+| `ANDROID_API_LEVEL` | `36` | API used to derive platform, system image, and AVD name |
+| `ANDROID_BUILD_TOOLS_VERSION` | `36.0.0` | Optional Build Tools package and directory |
+| `SYSTEM_IMAGE_FLAVOR` | `google_apis` | System-image flavor |
+| `AVD_NAME` | `cookbook_pixel_api_36` | AVD to create, launch, reset, or delete |
+| `AVD_DEVICE` | `pixel_7` | Hardware profile for AVD creation |
+| `EMULATOR_BOOT_TIMEOUT_SECONDS` | `180` | Boot polling wait budget |
+| `EMULATOR_BOOT_POLL_INTERVAL_SECONDS` | `2` | Delay between readiness checks |
+| `EMULATOR_NO_GPU_ACCERLATION` | `true` | Add `-gpu software` for a new desktop start; spelling matches source |
+| `EMULATOR_NO_SNAPSHOT_LOAD` | `true` | Start with `-no-snapshot-load` |
+| `EMULATOR_NO_BOOT_ANIMATION` | `true` | Disable the boot animation with `-no-boot-anim` |
+
+Edit `config/android.env` to change defaults other than `ANDROID_HOME`; these assignments overwrite caller-provided values when sourced. Reset always uses both launch flags regardless of these toggles. When changing the API level, also update `config/packages.txt`; custom AVD names require updating the hardcoded integration-test expectation.
+
+## Cuttlefish
+
+### Ubuntu reference environment
+
+The following versions were reported on the Ubuntu host. The Android image build ID is separate from the host package version.
+
+| Component | Reference value |
+| --- | --- |
+| `cuttlefish-base` | `1.60.2` |
+| `cuttlefish-user` | `1.60.2` |
+| `/usr/bin/cvd` | `1.60.2` |
+| `cvd` VCS revision | `7f5667a6a26c5e76c2814d22f64802beebc3df9f` |
+| Android build ID | `17174557` |
+
+### Install and check the host
 
 Follow the [Cuttlefish guides](docs/cuttlefish/README.md) for Intel Mac / Fusion setup, nested KVM and deployment. Run the separate Makefile as a regular Ubuntu x86_64 user with Python 3.11+, Make and GNU utilities. The installer uses sudo to configure APT, install matching packages and update groups. Log in again before checking the host.
 
@@ -160,9 +153,96 @@ Follow the [Cuttlefish guides](docs/cuttlefish/README.md) for Intel Mac / Fusion
 make -f Makefile.cuttlefish cf-install
 # After a fresh login, return to the repository root.
 make -f Makefile.cuttlefish cf-check-host
+dpkg-query -W cuttlefish-base cuttlefish-user
+/usr/bin/cvd version
 ```
 
-Allow at least 20 GiB free on the workspace filesystem and /var/tmp. Export the build ID, both archive paths and their SHA-256 pins as shown in the guide. Run `cf-validate`, `cf-create` and `cf-start` in order with the same Makefile. Defaults request one instance with 2 CPUs, 4096 MiB RAM, automatic GPU selection and SDK 36. Startup requires an empty fleet. Inspect existing groups before retrying.
+### Prepare and start an instance
+
+Allow at least 20 GiB free on both the workspace filesystem and `/var/tmp`. Use the [deployment guide](./docs/cuttlefish/cf-0.3-deployment.md) to obtain both archives for the same build. Replace the two SHA-256 placeholders with the expected checksums before running validation.
+
+```bash
+export CF_BUILD_ID=17174557
+export CF_WORKSPACE="$HOME/home-lab/cuttlefish"
+export CF_HOST_TAR="$CF_WORKSPACE/downloads/$CF_BUILD_ID/cvd-host_package.tar.gz"
+export CF_IMAGE_ZIP="$CF_WORKSPACE/downloads/$CF_BUILD_ID/aosp_cf_x86_64_phone-img-$CF_BUILD_ID.zip"
+export CF_HOST_SHA256=REPLACE_WITH_64_HEX_DIGITS
+export CF_IMAGE_SHA256=REPLACE_WITH_64_HEX_DIGITS
+```
+
+Run each step after the previous one succeeds. `cf-create` stages the archives. `cf-start` requires an empty fleet, so inspect existing groups before retrying.
+
+```bash
+make -f Makefile.cuttlefish cf-validate
+make -f Makefile.cuttlefish cf-create
+make -f Makefile.cuttlefish cf-start
+```
+
+Defaults request one instance with 2 CPUs, 4096 MiB RAM, automatic GPU selection and SDK 36.
+
+### Test commands
+
+Both targets run the full matching test suite across providers. See [Tests](#tests) for prerequisites and how to enable the Cuttlefish integration case.
+
+```bash
+make -f Makefile.cuttlefish cf-test-unit
+make -f Makefile.cuttlefish cf-test-integration
+```
+
+## Physical device
+
+### Connect a physical device
+
+Install SDK Platform Tools and put `adb` and `fastboot` on `PATH`. Enable USB debugging, connect the phone, unlock it, and accept the RSA debugging prompt. Leave `DEVICE_SERIAL` unset to select the only authorized physical device automatically.
+
+```bash
+make physical-device-check SERIAL=
+make physical-device-facts SERIAL=
+```
+
+With multiple authorized devices, select one explicitly:
+
+```bash
+make physical-device-check SERIAL=ABC123
+make physical-device-facts SERIAL=ABC123
+```
+
+After manually entering a supported Fastboot mode, use `make fastboot-check SERIAL=ABC123`. This only checks visibility; it does not reboot, unlock, or flash the device. See [physical devices](./docs/physical-device.md) and [Fastboot](./docs/fastboot.md).
+
+If the device is missing from the ADB list, run `make usb-diagnostics` on Linux to check host USB visibility, group membership, and udev rule filenames. On macOS, the target checks whether `system_profiler` is available. See [USB diagnostics](./docs/usb-diagnostics.md) for the manual macOS listing command.
+
+### Switch between Android and Fastboot
+
+With a supported physical device authorized in ADB, run `make bootloader-cycle SERIAL=ABC123` to enter bootloader Fastboot and return to ADB. Use the same serial in both modes. The default waits are 30 seconds for Fastboot and 60 seconds for ADB. Returning successfully confirms ADB transport readiness. See [ADB ↔ Fastboot lifecycle](./docs/adb-fastboot-lifecycle.md).
+
+### Physical device commands
+
+| Command | Action |
+| --- | --- |
+| `make physical-device-check SERIAL=ABC123` | Check the selected ADB transport is authorized |
+| `make physical-device-facts SERIAL=ABC123` | Print identity, Android version, SDK, and build fingerprint |
+| `make fastboot-check SERIAL=` or `make fastboot-check SERIAL=ABC123` | List Fastboot serials or require a selected serial |
+| `make bootloader-enter SERIAL=ABC123` | Reboot from ADB into the bootloader and wait for the serial in Fastboot |
+| `make bootloader-exit SERIAL=ABC123` | Reboot from Fastboot and wait for the serial in ADB state `device` |
+| `make bootloader-cycle SERIAL=ABC123` | Run both transitions in sequence for the same serial |
+| `make usb-diagnostics` | List USB devices and report group and rule checks on Linux, or check for `system_profiler` on macOS |
+
+## Shared ADB commands
+
+Run `make device-inventory` to list ADB serials, types, and states. Use `make device-select SERIAL=ABC123` to confirm a specific target, or `env -u DEVICE_SERIAL make device-select SERIAL=` to select the only ready target. Pass the serial to subsequent commands, for example `adb -s ABC123 shell`. If selection exits 141, use the serial from the inventory directly. [Multi-device selection](./docs/multi-device.md)
+
+Check a specific ADB transport with `make adb-connection SERIAL=ABC123` and try `make adb-recover SERIAL=ABC123` if it is offline. Recovery may restart the shared ADB server. See [ADB connection and recovery](./docs/adb-connection.md).
+
+| Command | Action |
+| --- | --- |
+| `make` | Run the default target, `adb-connection`, for `emulator-5554` unless `SERIAL` is set |
+| `make device-inventory` | List local ADB serials, types, and states |
+| `make device-select SERIAL=ABC123` | Check that the requested serial is ready and print its details |
+| `make adb-connection SERIAL=ABC123` | Report the ADB state for a serial |
+| `make adb-recover SERIAL=ABC123` | Attempt transport recovery for a serial |
+| `make adb-server-restart` | Restart the shared ADB server |
+| `make devices` | Run `adb devices` |
+| `make shell` | Run `adb shell` |
 
 ## Tests
 
@@ -181,23 +261,7 @@ The project configures pytest to import both same-named Cuttlefish test files. P
 make test-integration
 ```
 
-See [testing](./docs/testing.md) for verification results and coverage limits. The two integration tests check AVD listing and boot completion, not APK builds or the complete emulator start/stop lifecycle.
-
-| Variable | Default | Purpose |
-| --- | --- | --- |
-| `ANDROID_HOME` | `$HOME/Android/Sdk` | SDK root; preserves the caller's value |
-| `ANDROID_API_LEVEL` | `36` | API used to derive platform, system image, and AVD name |
-| `ANDROID_BUILD_TOOLS_VERSION` | `36.0.0` | Optional Build Tools package and directory |
-| `SYSTEM_IMAGE_FLAVOR` | `google_apis` | System-image flavor |
-| `AVD_NAME` | `cookbook_pixel_api_36` | AVD to create, launch, reset, or delete |
-| `AVD_DEVICE` | `pixel_7` | Hardware profile for AVD creation |
-| `EMULATOR_BOOT_TIMEOUT_SECONDS` | `180` | Boot polling wait budget |
-| `EMULATOR_BOOT_POLL_INTERVAL_SECONDS` | `2` | Delay between readiness checks |
-| `EMULATOR_NO_GPU_ACCERLATION` | `true` | Add `-gpu software` for a new desktop start; spelling matches source |
-| `EMULATOR_NO_SNAPSHOT_LOAD` | `true` | Start with `-no-snapshot-load` |
-| `EMULATOR_NO_BOOT_ANIMATION` | `true` | Disable the boot animation with `-no-boot-anim` |
-
-Edit `config/android.env` to change defaults other than `ANDROID_HOME`; these assignments overwrite caller-provided values when sourced. Reset always uses both launch flags regardless of these toggles. When changing the API level, also update `config/packages.txt`; custom AVD names require updating the hardcoded integration-test expectation.
+See [testing](./docs/testing.md) for verification results and coverage limits. The two emulator integration tests check AVD listing and boot completion, not APK builds or the complete emulator start/stop lifecycle.
 
 ## Documentation
 
